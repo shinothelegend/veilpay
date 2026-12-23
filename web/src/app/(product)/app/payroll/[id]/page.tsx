@@ -8,12 +8,15 @@ import { Button, ButtonLink, ExternalLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Figure } from "@/components/ui/figure";
 import { AddressLink, Empty, Loading, Notice, PageHeader } from "@/components/ui/parts";
+import { useFigures, useReadAmounts } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
 import { useAddressBook, useBatch, useBatchTransactions, useListedBatch, type Batch, type Payment } from "@/hooks/use-payroll";
-import { useVault } from "@/hooks/use-workspace";
+import { useVault, useWorkspace } from "@/hooks/use-workspace";
 import { vaultAbi } from "@/lib/abi";
 import { txUrl } from "@/lib/config";
-import { formatTime, plural } from "@/lib/format";
+import { explainError } from "@/lib/errors";
+import { formatMoney, formatTime, plural } from "@/lib/format";
+import { saveFile, toCsv } from "@/lib/import";
 
 export default function PayrollDetailPage() {
   const { id: param } = useParams<{ id: string }>();
@@ -41,7 +44,9 @@ function Detail({ batch, payments }: { batch: Batch; payments: readonly Payment[
   const { run, isBusy } = useOperations();
   const { nameOf } = useAddressBook();
   const { outcome } = useOutcome(vault.address, batch);
-  const [confirm, setConfirm] = useState<"pay" | "cancel" | null>(null);
+  const { open } = useFigures();
+  const { account } = useWorkspace();
+  const [confirm, setConfirm] = useState<"pay" | "cancel" | "save" | null>(null);
   const isPending = batch.status === "pending";
   const canAct = vault.role !== "former";
   const paidOut = batch.status === "executed";
@@ -81,6 +86,7 @@ function Detail({ batch, payments }: { batch: Batch; payments: readonly Payment[
         <section aria-labelledby="people-heading">
           <div className="mb-4 flex items-baseline justify-between gap-4">
             <h2 id="people-heading" className="type-title text-2xl">{paidOut ? "What was paid" : "Amounts"}</h2>
+            {paidOut && open && payments.length > 0 && (vault.role === "owner" || batch.manager === account) && <Button variant="quiet" className="-my-3 -mr-3" onClick={() => setConfirm("save")}>Save as CSV</Button>}
           </div>
           <ul className="rows">
             {payments.length === 0 && Array.from({ length: batch.size }, (_, i) => (
@@ -109,6 +115,7 @@ function Detail({ batch, payments }: { batch: Batch; payments: readonly Payment[
           <Button variant="secondary" onClick={() => setConfirm(null)}>Not yet</Button>
         </div>
       </Dialog>
+      <SaveDialog open={confirm === "save"} onClose={() => setConfirm(null)} batch={batch} payments={payments} />
       <Dialog open={confirm === "cancel"} onClose={() => setConfirm(null)} title="Cancel this payroll?">
         <p className="text-ash">It closes for good, and nobody is paid. You can submit a new one at any time.</p>
         <div className="mt-6 flex flex-wrap gap-3">
@@ -117,6 +124,40 @@ function Detail({ batch, payments }: { batch: Batch; payments: readonly Payment[
         </div>
       </Dialog>
     </>
+  );
+}
+
+function SaveDialog({ open, onClose, batch, payments }: { open: boolean; onClose: () => void; batch: Batch; payments: readonly Payment[] }) {
+  const vault = useVault();
+  const { nameOf } = useAddressBook();
+  const { data } = useBatchTransactions(vault.address, batch);
+  const read = useReadAmounts();
+  const [problem, setProblem] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+
+  const save = async () => {
+    setProblem(null);
+    setReading(true);
+    try {
+      const paid = await read(payments.map((p) => p.paid), vault.address);
+      const rows = payments.map((p, i) => [nameOf(p.contributor) ?? "", p.contributor, formatMoney(paid[i]!).replaceAll(",", ""), new Date(batch.closedAt * 1000).toISOString(), data?.closed ?? ""]);
+      saveFile(`payroll-${batch.id + 1}.csv`, "text/csv;charset=utf-8", toCsv([["Name", "Wallet", "Paid in cUSDC", "Paid at (UTC)", "Transaction"], ...rows]));
+      onClose();
+    } catch (e) {
+      setProblem(explainError(e));
+    } finally {
+      setReading(false);
+    }
+  };
+  return (
+    <Dialog open={open} onClose={onClose} title="Save as CSV">
+      <p className="text-ash">The file holds every salary in this payroll as plain text. Encryption does not protect it once it leaves this page, so keep it somewhere only the right people can open.</p>
+      {problem && <p role="alert" className="mt-4 text-sm text-flame">{problem}</p>}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button disabled={reading} onClick={() => void save()}>{reading ? "Reading the amounts" : "Save CSV file"}</Button>
+        <Button variant="secondary" onClick={onClose}>Not now</Button>
+      </div>
+    </Dialog>
   );
 }
 
