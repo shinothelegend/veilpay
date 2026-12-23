@@ -6,6 +6,8 @@ VEILPAY is confidential payroll on BNB Smart Chain, built with Zama's FHEVM. Sal
 
 ![VEILPAY landing page](docs/images/landing.png)
 
+![The owner's workspace on BNB testnet, with figures decrypted](docs/images/overview.png)
+
 > Testnet software with test tokens that have no value. The contracts have not been audited.
 
 ## What it does
@@ -99,3 +101,5 @@ docs                 architecture, privacy model, threat model, demo script
 ## License
 
 [MIT](LICENSE)
+
+The 3D objects were modelled and path-traced for this project ([kit](docs/ART-3D.md)). The glass in the hero adapts the MIT-licensed lens shader from nick-skills ([license](docs/THIRD_PARTY.md)).

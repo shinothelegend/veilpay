@@ -31,7 +31,7 @@ export default function ContributorsPage() {
   };
 
   const list = (people: Contributor[]) => (
-    <ul className="border-t border-line">
+    <ul className="rows">
       {people.map((c) => (
         <li key={c.address} className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-5 border-b border-line py-3">
           <div className="min-w-0">
@@ -52,7 +52,7 @@ export default function ContributorsPage() {
       {isPending ? <Loading rows={4} /> : isError ? (
         <Empty title="BNB testnet did not answer" action={<Button onClick={() => void refetch()}>Try again</Button>}>The list could not be loaded.</Empty>
       ) : contributors.length === 0 ? (
-        <Empty title="Nobody here yet" action={isOwner && <Button onClick={() => setAdding(true)}>Add contributors</Button>}>
+        <Empty art="people" title="Nobody here yet" action={isOwner && <Button onClick={() => setAdding(true)}>Add contributors</Button>}>
           {isOwner ? "Add a wallet address for each person you pay." : "The owner adds contributors."}
         </Empty>
       ) : (

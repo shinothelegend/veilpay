@@ -10,7 +10,9 @@ import { addressUrl, CHAIN_ID, FAUCET } from "@/lib/config";
 import { explainError } from "@/lib/errors";
 import { shortAddress } from "@/lib/format";
 import { Button, ExternalLink } from "./ui/button";
+import { Art, type ArtName } from "./ui/art";
 import { Dialog } from "./ui/dialog";
+import { Light, type Tone } from "./ui/light";
 import { Notice } from "./ui/parts";
 import { Wordmark } from "./ui/seal";
 
@@ -34,7 +36,7 @@ export function ConnectDialog({ open, onClose }: { open: boolean; onClose: () =>
                   type="button"
                   disabled={isPending}
                   onClick={() => connect({ connector, chainId: CHAIN_ID }, { onSuccess: onClose })}
-                  className="flex min-h-15 w-full items-center gap-4 rounded-control border border-line px-4 text-left font-semibold transition-colors hover:border-volt disabled:opacity-60"
+                  className="flex min-h-15 w-full items-center gap-4 rounded-2xl border border-line px-4 text-left font-semibold transition-colors hover:border-volt disabled:opacity-60"
                 >
                   {connector.icon ? <Image src={connector.icon} alt="" width={28} height={28} unoptimized className="size-7 rounded" /> : <span className="size-7 rounded bg-pressed" />}
                   <span className="flex-1">{connector.name === "Injected" ? "Browser wallet" : connector.name}</span>
@@ -61,16 +63,18 @@ export function ConnectDialog({ open, onClose }: { open: boolean; onClose: () =>
   );
 }
 
-export function ConnectScreen({ title, children }: { title: string; children: React.ReactNode }) {
+export function ConnectScreen({ title, art, tone, children }: { title: string; art: ArtName; tone: Tone; children: React.ReactNode }) {
   // The landing page links here with #connect, so its button leads straight to the wallet list.
   const [open, setOpen] = useState(() => window.location.hash === "#connect");
   return (
-    <div className="flex min-h-dvh flex-col px-5 py-6 sm:px-10">
-      <Link href="/" className="inline-flex min-h-11 items-center self-start text-lg"><Wordmark /></Link>
-      <main className="my-auto max-w-3xl py-16">
-        <h1 className="type-wide text-[clamp(2.5rem,7vw,5rem)]">{title}</h1>
-        <p className="mt-6 max-w-xl text-lg text-ash">{children}</p>
-        <Button className="mt-9 min-h-13 px-7 text-base" onClick={() => setOpen(true)}>Connect wallet</Button>
+    <div className="relative isolate flex min-h-dvh flex-col overflow-hidden px-5 py-5 sm:px-10">
+      <Light tone={tone} className="-z-10 opacity-75" />
+      <Link href="/" className="inline-flex min-h-11 items-center self-start text-xl"><Wordmark /></Link>
+      <main className="my-auto flex flex-col items-center py-8 text-center">
+        <Art name={art} priority className="w-[min(20rem,38vh)]" sizes="320px" />
+        <h1 className="type-wide wipe mt-4 text-[clamp(2.5rem,6.6vw,6rem)]">{title}</h1>
+        <p className="mt-5 max-w-lg text-lg text-bone">{children}</p>
+        <Button className="mt-8 min-h-14 px-8 text-lg!" onClick={() => setOpen(true)}>Connect wallet</Button>
       </main>
       <ConnectDialog open={open} onClose={() => setOpen(false)} />
     </div>

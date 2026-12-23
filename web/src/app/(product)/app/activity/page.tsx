@@ -26,7 +26,7 @@ export default function ActivityPage() {
       <section aria-labelledby="payroll-history">
         <h2 id="payroll-history" className="type-title mb-4 text-2xl">Payroll history</h2>
         {vault.batchCount === 0 ? <Empty title="Nothing yet">Every payroll you submit, pay or cancel is listed here, read from BNB testnet.</Empty>
-          : isPending ? <Loading /> : <ul className="border-t border-line">{batches.map((b) => <PayrollRow key={b.id} batch={b} />)}</ul>}
+          : isPending ? <Loading /> : <ul className="rows">{batches.map((b) => <PayrollRow key={b.id} batch={b} />)}</ul>}
         {vault.batchCount > 20 && <p className="mt-4 text-sm text-ash">Showing the last 20 of {vault.batchCount}.</p>}
         <p className="mt-4 text-sm text-ash">Contract: <AddressLink address={vault.address} /></p>
       </section>
@@ -35,7 +35,7 @@ export default function ActivityPage() {
         <h2 id="my-transactions" className="type-title mb-1 text-2xl">Sent from this browser</h2>
         <p className="mb-4 text-ash">Every transaction this wallet signed in VEILPAY on this device.</p>
         {mine.length === 0 ? <Empty title="Nothing sent yet">Transactions you sign from this browser show up here with their hash.</Empty> : (
-          <ul className="border-t border-line">
+          <ul className="rows">
             {mine.slice(0, 60).map((tx) => (
               <li key={tx.hash} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-b border-line py-3.5 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto]">
                 <span className="font-medium">{tx.label}{tx.batchId !== null && <span className="text-ash">, payroll {tx.batchId + 1}</span>}</span>
@@ -63,10 +63,10 @@ function PayrollRow({ batch }: { batch: Batch }) {
   return (
     <li className="grid gap-x-8 gap-y-3 border-b border-line py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div>
-        <Link href={`/app/payroll/${batch.id}`} className="inline-flex min-h-8 items-center font-semibold underline decoration-edge underline-offset-4 hover:decoration-volt">Payroll {batch.id + 1}</Link>
+        <Link href={`/app/payroll/${batch.id}`} className="inline-flex min-h-8 items-center pointer-coarse:min-h-11 font-semibold underline decoration-edge underline-offset-4 hover:decoration-volt">Payroll {batch.id + 1}</Link>
         <p className="text-sm text-ash">{plural(batch.size, "recipient")}</p>
       </div>
-      <ul className="grid gap-2.5">
+      <ul className="grid gap-2.5 pointer-coarse:gap-5">
         {events.map((e) => (
           <li key={e.label} className="grid grid-cols-[6rem_minmax(0,1fr)_auto] items-baseline gap-4 text-[0.9375rem]">
             <span className="font-medium">{e.label}</span>

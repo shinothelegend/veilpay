@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Art, type ArtName } from "./art";
 import { addressUrl } from "@/lib/config";
 import { shortAddress } from "@/lib/format";
 import { ExternalLink } from "./button";
@@ -7,28 +8,31 @@ export function PageHeader({ title, children, action }: { title: string; childre
   return (
     <header className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
       <div className="max-w-2xl">
-        <h1 className="type-title text-[2.125rem] sm:text-[2.75rem]">{title}</h1>
-        {children && <p className="mt-3 text-ash">{children}</p>}
+        <h1 className="type-title type-wide! wipe text-[2.375rem] sm:text-[3.5rem]">{title}</h1>
+        {children && <p className="mt-4 text-lg text-ash">{children}</p>}
       </div>
       {action}
     </header>
   );
 }
 
-export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
+export function Empty({ title, children, action, art }: { title: string; children: ReactNode; action?: ReactNode; art?: ArtName }) {
   return (
-    <div className="border-y border-line py-12">
-      <p className="type-title text-xl">{title}</p>
-      <p className="mt-2 max-w-lg text-ash">{children}</p>
-      {action && <div className="mt-6 flex flex-wrap gap-3">{action}</div>}
+    <div className="panel flex flex-wrap-reverse items-center justify-between gap-x-10 gap-y-2 overflow-hidden px-6 py-8 sm:px-10">
+      <div className="min-w-0 flex-1 basis-72">
+        <p className="type-title text-2xl">{title}</p>
+        <p className="mt-2 max-w-lg text-ash">{children}</p>
+        {action && <div className="mt-6 flex flex-wrap gap-3">{action}</div>}
+      </div>
+      {art && <Art name={art} className="-my-3 w-44 sm:w-56" sizes="224px" />}
     </div>
   );
 }
 
 export function Notice({ tone = "ice", children, action }: { tone?: "ice" | "flame" | "volt"; children: ReactNode; action?: ReactNode }) {
-  const edge = { ice: "border-ice", flame: "border-flame", volt: "border-volt" }[tone];
+  const edge = { ice: "border-ice/45", flame: "border-flame", volt: "border-volt" }[tone];
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-l-[3px] bg-raised py-3.5 pr-4 pl-5 ${edge}`}>
+    <div className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[1.125rem] border bg-raised py-3.5 pr-4 pl-5 ${edge}`}>
       <div className="max-w-2xl text-[0.9375rem]">{children}</div>
       {action}
     </div>

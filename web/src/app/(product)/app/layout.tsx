@@ -21,7 +21,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
     );
   }
   if (!account) {
-    return <ConnectScreen title="Run payroll in private.">Connect the wallet that owns or manages your organization. If you are new here, you will create one next.</ConnectScreen>;
+    return <ConnectScreen art="jar" tone="volt" title="Run payroll in private.">Connect the wallet that owns or manages your organization. New here? You create one next.</ConnectScreen>;
   }
   if (error && !vault) {
     return (

@@ -10,6 +10,8 @@ import { factoryAbi } from "@/lib/abi";
 import { FACTORY, FAUCET } from "@/lib/config";
 import { AccountButton, WrongChain } from "./connect";
 import { Button, ExternalLink } from "./ui/button";
+import { Art } from "./ui/art";
+import { Light } from "./ui/light";
 import { Field } from "./ui/parts";
 import { Wordmark } from "./ui/seal";
 
@@ -47,24 +49,26 @@ export function CreateOrganization() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col px-5 py-5 sm:px-10">
+    <div className="relative isolate flex min-h-dvh flex-col overflow-hidden px-5 py-5 sm:px-10">
+      <Light tone="volt" className="-z-10 opacity-75" />
       <div className="flex items-center justify-between gap-4">
         <Link href="/" className="inline-flex min-h-11 items-center text-lg"><Wordmark /></Link>
         <AccountButton />
       </div>
-      <main className="my-auto grid gap-12 py-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
+      <main className="my-auto grid gap-12 py-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-20">
         <div>
           <WrongChain />
-          <h1 className="type-wide text-[clamp(2.5rem,6.4vw,5rem)]">Open your payroll vault.</h1>
-          <p className="mt-6 max-w-xl text-lg text-ash">
+          <Art name="empty" priority className="-ml-6 w-[min(17rem,30vh)]" sizes="272px" />
+          <h1 className="type-wide wipe text-[clamp(2.5rem,6.4vw,5.5rem)]">Open your payroll vault.</h1>
+          <p className="mt-6 max-w-xl text-lg text-bone">
             Your organization gets its own contract on BNB testnet. It holds your payroll funds and checks every payroll against your encrypted limit. Nobody at VEILPAY has a key to it.
           </p>
         </div>
-        <form onSubmit={submit} className="grid gap-6 border-t border-line pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+        <form onSubmit={submit} className="grid gap-6 rounded-panel bg-graphite p-6 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.7)] sm:p-9">
           <Field id="org-name" label="Organization name" hint="Saved in this browser only. It never goes on chain.">
             <input id="org-name" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Northwind Studio" maxLength={60} autoComplete="organization" />
           </Field>
-          <Button type="submit" disabled={isBusy} className="min-h-13 justify-self-start px-7 text-base">Create organization</Button>
+          <Button type="submit" disabled={isBusy} className="min-h-14 px-7 text-lg!">Create organization</Button>
           <p className="text-sm text-ash">
             Creating it costs a small network fee in test BNB. <ExternalLink href={FAUCET}>Get test BNB</ExternalLink>
           </p>
