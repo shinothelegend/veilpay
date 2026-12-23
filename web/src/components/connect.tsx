@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useConnect, useConnection, useConnectors, useDisconnect, useSwitchChain } from "wagmi";
 import { useOperations } from "@/hooks/use-operations";
 import { useWorkspace } from "@/hooks/use-workspace";
@@ -66,6 +66,10 @@ export function ConnectDialog({ open, onClose }: { open: boolean; onClose: () =>
 export function ConnectScreen({ title, art, tone, children }: { title: string; art: ArtName; tone: Tone; children: React.ReactNode }) {
   // The landing page links here with #connect, so its button leads straight to the wallet list.
   const [open, setOpen] = useState(() => window.location.hash === "#connect");
+  // Once is enough: after disconnecting, the list must not jump open again.
+  useEffect(() => {
+    if (window.location.hash === "#connect") window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+  }, []);
   return (
     <div className="relative isolate flex min-h-dvh flex-col overflow-hidden px-5 py-5 sm:px-10">
       <Light tone={tone} className="-z-10 opacity-75" />
