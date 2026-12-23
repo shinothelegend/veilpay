@@ -40,13 +40,16 @@ export interface Contributor {
   addedAt: number;
 }
 
-/** Newest first. Shows at most the last `limit` payrolls. */
-export function useBatches(vault: Address | undefined, count: number, limit = 50) {
+const LISTED = 50;
+export const RECENT = 5;
+
+/** Newest first. Shows at most the last `limit` payrolls. Without `load`, only what another screen has already loaded. */
+export function useBatches(vault: Address | undefined, count: number, limit = LISTED, load = true) {
   const ids = useMemo(() => Array.from({ length: Math.min(count, limit) }, (_, i) => count - 1 - i), [count, limit]);
   const query = useReadContracts({
     allowFailure: false,
     contracts: ids.map((id) => ({ address: vault, abi: vaultAbi, chainId: CHAIN_ID, functionName: "getBatch", args: [BigInt(id)] }) as const),
-    query: { enabled: Boolean(vault) && ids.length > 0, refetchInterval: 15_000 },
+    query: { enabled: load && Boolean(vault) && ids.length > 0, refetchInterval: 15_000 },
   });
   const batches = useMemo(() => (query.data as RawBatch[] | undefined)?.map((raw, i) => toBatch(ids[i]!, raw)) ?? [], [query.data, ids]);
   return { ...query, batches };
@@ -63,6 +66,13 @@ export function useBatch(vault: Address | undefined, id: number | null) {
   });
   const batch = query.data && id !== null ? toBatch(id, query.data[0]) : null;
   return { ...query, batch, payments: (query.data?.[1] ?? []) as readonly Payment[] };
+}
+
+/** The payroll as the list the reader came from already showed it, so its page can open at once. */
+export function useListedBatch(vault: Address | undefined, count: number, id: number | null): Batch | null {
+  const { batches: listed } = useBatches(vault, count, LISTED, false);
+  const { batches: recent } = useBatches(vault, count, RECENT, false);
+  return [...listed, ...recent].find((b) => b.id === id) ?? null;
 }
 
 type RawBatch = Omit<Batch, "id" | "status"> & { status: number };

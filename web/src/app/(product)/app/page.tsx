@@ -12,15 +12,15 @@ import { Light } from "@/components/ui/light";
 import { Empty, Loading, Notice } from "@/components/ui/parts";
 import { Seal } from "@/components/ui/seal";
 import { useFigure } from "@/hooks/use-figures";
-import { useBatches, useRoster } from "@/hooks/use-payroll";
+import { RECENT, useBatches, useRoster } from "@/hooks/use-payroll";
 import { isSet, useVault } from "@/hooks/use-workspace";
 import { formatMoney } from "@/lib/format";
 
 export default function OverviewPage() {
   const vault = useVault();
   const vaultName = useVaultName();
-  const { batches, isPending: batchesLoading } = useBatches(vault.address, vault.batchCount, 5);
-  const { contributors, isPending: rosterLoading } = useRoster(vault.address);
+  const { batches, isPending: batchesLoading, isError: batchesFailed } = useBatches(vault.address, vault.batchCount, RECENT);
+  const { contributors, isSuccess: rosterLoaded } = useRoster(vault.address);
   const [dialog, setDialog] = useState<"fund" | "withdraw" | "budget" | null>(null);
   const isOwner = vault.role === "owner";
   const close = () => setDialog(null);
@@ -33,7 +33,7 @@ export default function OverviewPage() {
     { done: vault.batchCount > 0, title: "Run your first payroll", text: "Encrypt the amounts, check them, pay.", href: "/app/payroll/new" },
   ];
   const next = setup.findIndex((step) => !step.done);
-  const showSetup = isOwner && !rosterLoading && next !== -1;
+  const showSetup = isOwner && rosterLoaded && next !== -1;
 
   return (
     <>
@@ -43,13 +43,11 @@ export default function OverviewPage() {
       <section aria-labelledby="treasury-heading" className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="panel flex min-h-[23rem] flex-col justify-between overflow-hidden p-6 sm:min-h-[27rem] sm:p-10">
           <Light tone={treasury.state === "open" ? "volt" : "ice"} />
-          <Art name={isSet(vault.treasury) ? "jar" : "empty"} priority className="absolute top-3 right-2 w-36 sm:top-0 sm:right-6 sm:w-48" sizes="256px" />
+          <Art name={isSet(vault.treasury) ? "jar" : "empty"} priority className="absolute top-3 right-2 w-28 sm:top-0 sm:right-6 sm:w-48" sizes="256px" />
           <h2 id="treasury-heading" className="type-title relative text-xl">Treasury</h2>
           <div className="relative">
-          <p className="flex min-h-[1.2em] flex-wrap items-baseline gap-x-4 text-[clamp(2.75rem,7.4vw,6.25rem)] leading-none">
-            <Figure handle={vault.treasury} contract={vault.address} className="type-wide!" />
-            <span className="text-xl font-medium">cUSDC</span>
-          </p>
+          <p className="text-[clamp(2.75rem,7.4vw,6.25rem)] leading-none"><Figure handle={vault.treasury} contract={vault.address} className="type-wide!" /></p>
+          <p className="mt-2 text-xl font-medium">cUSDC</p>
           <div className="mt-7 flex flex-wrap gap-3">
             {!showSetup && vault.role !== "former" && <ButtonLink href="/app/payroll/new">New payroll</ButtonLink>}
             {isOwner && (!showSetup || next > 0) && <Button variant="bone" onClick={() => setDialog("fund")}>Add funds</Button>}
@@ -89,7 +87,8 @@ export default function OverviewPage() {
         </div>
         {vault.batchCount === 0
           ? <Empty art="empty" title="No payrolls yet">Once you submit one, its status and encrypted total show up here.</Empty>
-          : batchesLoading ? <Loading /> : <BatchList vault={vault.address} batches={batches} />}
+          : batchesFailed && batches.length === 0 ? <Notice tone="flame">BNB testnet did not answer. The list reloads by itself in a few seconds.</Notice>
+          : batchesLoading ? <Loading rows={Math.min(vault.batchCount, 5)} /> : <BatchList vault={vault.address} batches={batches} />}
       </section>
 
       <FundDialog open={dialog === "fund"} onClose={close} />
@@ -111,7 +110,7 @@ function BudgetPanel({ onEdit }: { onEdit?: () => void }) {
     <div className="panel flex flex-col p-6 sm:p-8">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="type-title text-xl">Spending limit{vault.cycle > 0 && `, cycle ${vault.cycle}`}</h2>
-        {onEdit && vault.cycle > 0 && <Button variant="quiet" className="-my-3" onClick={onEdit}>Change</Button>}
+        {onEdit && vault.cycle > 0 && <Button variant="quiet" className="-my-3 -mr-3" onClick={onEdit}>Change</Button>}
       </div>
       {vault.cycle === 0 ? (
         <>
