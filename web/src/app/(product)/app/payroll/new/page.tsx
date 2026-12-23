@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { decodeEventLog } from "viem";
 import { BudgetDialog } from "@/components/treasury-dialogs";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Light } from "@/components/ui/light";
-import { Empty, Loading, Notice, PageHeader } from "@/components/ui/parts";
+import { Dialog } from "@/components/ui/dialog";
+import { Empty, Field, Loading, Notice, PageHeader } from "@/components/ui/parts";
 import { useFigures } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
 import { useAddressBook, useRoster } from "@/hooks/use-payroll";
@@ -14,17 +15,26 @@ import { isSet, useVault } from "@/hooks/use-workspace";
 import { vaultAbi } from "@/lib/abi";
 import { MAX_BATCH_SIZE } from "@/lib/config";
 import { formatMoney, parseMoney, plural, shortAddress } from "@/lib/format";
+import { readAmounts } from "@/lib/import";
 
 export default function NewPayrollPage() {
   const vault = useVault();
   const router = useRouter();
-  const { contributors, isPending } = useRoster(vault.address);
+  const { contributors, isPending, isError, refetch } = useRoster(vault.address);
   const { nameOf } = useAddressBook();
   const { run, isBusy, current } = useOperations();
   const { open: revealed } = useFigures();
   // Amounts live in component state only. They are never stored or logged, and are gone when you leave.
   const [amounts, setAmounts] = useState<Record<string, string>>({});
   const [showBudget, setShowBudget] = useState(false);
+  const [pasting, setPasting] = useState(false);
+  const [note, setNote] = useState<{ text: string; lines?: string[]; bad?: boolean } | null>(null);
+  // Encrypting and confirming take a while. Whoever moved on to another page stays there.
+  const here = useRef(false);
+  useEffect(() => {
+    here.current = true;
+    return () => { here.current = false; };
+  }, []);
 
   const active = contributors.filter((c) => c.active);
   const filled = active.filter((c) => (amounts[c.address] ?? "").trim() !== "");
@@ -40,7 +50,7 @@ export default function NewPayrollPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!ready) return;
-    const id = await run("Submit payroll", async ({ encrypt, send }) => {
+    const id = await run("Submit payroll", async ({ encrypt, send, link }) => {
       const { handles, proof } = await encrypt(`Encrypting ${plural(payees.length, "amount")}`, vault.address, payees.map((p) => p.amount));
       const receipt = await send("Submit encrypted payroll", {
         address: vault.address, abi: vaultAbi, functionName: "submitBatch", args: [payees.map((p) => p.address), handles, proof],
@@ -48,17 +58,22 @@ export default function NewPayrollPage() {
       for (const log of receipt.logs) {
         try {
           const event = decodeEventLog({ abi: vaultAbi, data: log.data, topics: log.topics });
-          if (event.eventName === "BatchSubmitted") return Number(event.args.batchId);
+          if (event.eventName !== "BatchSubmitted") continue;
+          link(`/app/payroll/${event.args.batchId}`, "Open the payroll");
+          return Number(event.args.batchId);
         } catch {
           // FHEVM and token events.
         }
       }
       return null;
     }, { vault: vault.address });
-    if (id !== undefined) router.push(id === null ? "/app/payroll" : `/app/payroll/${id}`);
+    if (id !== undefined && here.current) router.push(id === null ? "/app/payroll" : `/app/payroll/${id}`);
   };
 
   if (isPending) return <><PageHeader title="New payroll" /><Loading rows={5} /></>;
+  if (isError && contributors.length === 0) {
+    return <><PageHeader title="New payroll" /><Empty title="BNB testnet did not answer" action={<Button onClick={() => void refetch()}>Try again</Button>}>Your contributors could not be loaded.</Empty></>;
+  }
   if (active.length === 0) {
     return (
       <>
@@ -71,7 +86,20 @@ export default function NewPayrollPage() {
   }
 
   const encrypting = isBusy && current?.title === "Submit payroll";
+  const people = active.map((c) => ({ address: c.address, name: nameOf(c.address) }));
+  const paste = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const { amounts: read, unread } = readAmounts(String(new FormData(e.currentTarget).get("list") ?? ""), people);
+    setAmounts((all) => ({ ...all, ...read }));
+    setNote({
+      text: `${plural(Object.keys(read).length, "amount")} filled in.${unread.length > 0 ? ` ${plural(unread.length, "line was", "lines were")} left out:` : ""}`,
+      lines: unread.slice(0, 6).map((u) => `${u.line} (${u.why})`), bad: unread.length > 0,
+    });
+    setPasting(false);
+  };
+
   return (
+    <>
     <form onSubmit={submit}>
       <PageHeader title="New payroll">Enter an amount for everyone you want to pay. Leave the others empty.</PageHeader>
       {vault.cycle === 0 && (
@@ -82,7 +110,17 @@ export default function NewPayrollPage() {
         </div>
       )}
       <div className="grid gap-x-5 gap-y-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
-        <ul className="rows self-start" aria-label="Contributors">
+        <div className="min-w-0">
+        <div className="mb-4 flex flex-wrap gap-3">
+          <Button variant="secondary" disabled={isBusy} onClick={() => setPasting(true)}>Paste a list</Button>
+        </div>
+        {note && (
+          <div role="status" className="mb-4 text-[0.9375rem]">
+            <p className={note.bad && !note.lines ? "text-flame" : ""}>{note.text}</p>
+            {note.lines && note.lines.length > 0 && <ul className="mt-1 list-disc pl-5 text-flame">{note.lines.map((l, i) => <li key={i} className="break-all">{l}</li>)}</ul>}
+          </div>
+        )}
+        <ul className="rows" aria-label="Contributors">
           {active.map((c) => {
             const value = amounts[c.address] ?? "";
             const bad = value.trim() !== "" && parseMoney(value) === null;
@@ -104,6 +142,7 @@ export default function NewPayrollPage() {
             );
           })}
         </ul>
+        </div>
 
         <aside className="panel self-start overflow-hidden p-6 lg:sticky lg:top-24" aria-label="Summary">
           <Light tone={ready ? "volt" : null} className="opacity-40" />
@@ -121,7 +160,16 @@ export default function NewPayrollPage() {
           </div>
         </aside>
       </div>
-      <BudgetDialog open={showBudget} onClose={() => setShowBudget(false)} />
     </form>
+    <BudgetDialog open={showBudget} onClose={() => setShowBudget(false)} />
+    <Dialog open={pasting} onClose={() => setPasting(false)} title="Paste a list">
+      <form onSubmit={paste} className="grid gap-5">
+        <Field id="amount-list" label="One payment per line" hint="A name or a wallet address, then the amount. Copying two columns from a spreadsheet works. The list stays in this browser tab.">
+          <textarea id="amount-list" name="list" rows={8} className="field type-narrow py-3" placeholder={"Ada Lovelace, 1500.00"} spellCheck={false} autoComplete="off" aria-describedby="amount-list-note" />
+        </Field>
+        <Button type="submit" className="justify-self-start">Fill in the amounts</Button>
+      </form>
+    </Dialog>
+    </>
   );
 }
