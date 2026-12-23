@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useReadContracts } from "wagmi";
+import { useConfig, useReadContracts } from "wagmi";
+import { readContract } from "wagmi/actions";
 import { useOperations } from "@/hooks/use-operations";
 import { isSet, useVault, useWorkspace } from "@/hooks/use-workspace";
 import { useFigure } from "@/hooks/use-figures";
@@ -33,6 +34,7 @@ export function FundDialog({ open, onClose }: DialogProps) {
   const vault = useVault();
   const { account } = useWorkspace();
   const { run, isBusy } = useOperations();
+  const config = useConfig();
   const [value, setValue] = useState("");
   const [source, setSource] = useState<"test" | "balance">("test");
   const amount = parseMoney(value);
@@ -40,14 +42,11 @@ export function FundDialog({ open, onClose }: DialogProps) {
   const { data } = useReadContracts({
     allowFailure: false,
     contracts: [
-      { address: USDC, abi: usdcAbi, chainId: CHAIN_ID, functionName: "balanceOf", args: [account!] },
-      { address: USDC, abi: usdcAbi, chainId: CHAIN_ID, functionName: "allowance", args: [account!, CUSDC] },
-      { address: CUSDC, abi: cusdcAbi, chainId: CHAIN_ID, functionName: "isOperator", args: [account!, vault.address] },
       { address: CUSDC, abi: cusdcAbi, chainId: CHAIN_ID, functionName: "confidentialBalanceOf", args: [account!] },
     ],
     query: { enabled: open && Boolean(account) },
   });
-  const [usdc, allowance, isOperator, balanceHandle] = data ?? [];
+  const balanceHandle = data?.[0];
   const balance = useFigure(balanceHandle, CUSDC);
   const tooMuch = source === "balance" && amount !== null && typeof balance.value === "bigint" && amount > balance.value;
 
@@ -57,9 +56,15 @@ export function FundDialog({ open, onClose }: DialogProps) {
     onClose();
     setValue("");
     void run("Add funds to the treasury", async ({ send, encrypt }) => {
+      // Read now and not when the dialog opened: a permission may have run out since.
+      const [usdc, allowance, isOperator] = await Promise.all([
+        readContract(config, { address: USDC, abi: usdcAbi, chainId: CHAIN_ID, functionName: "balanceOf", args: [account] }),
+        readContract(config, { address: USDC, abi: usdcAbi, chainId: CHAIN_ID, functionName: "allowance", args: [account, CUSDC] }),
+        readContract(config, { address: CUSDC, abi: cusdcAbi, chainId: CHAIN_ID, functionName: "isOperator", args: [account, vault.address] }),
+      ]);
       if (source === "test") {
-        if (usdc! < amount) await send("Mint test USDC", { address: USDC, abi: usdcAbi, functionName: "mint", args: [account, amount - usdc!] });
-        if (allowance! < amount) await send("Approve USDC", { address: USDC, abi: usdcAbi, functionName: "approve", args: [CUSDC, amount] });
+        if (usdc < amount) await send("Mint test USDC", { address: USDC, abi: usdcAbi, functionName: "mint", args: [account, amount - usdc] });
+        if (allowance < amount) await send("Approve USDC", { address: USDC, abi: usdcAbi, functionName: "approve", args: [CUSDC, amount] });
         await send("Shield USDC as cUSDC", { address: CUSDC, abi: cusdcAbi, functionName: "wrap", args: [account, amount] });
       }
       if (!isOperator) {
@@ -79,7 +84,7 @@ export function FundDialog({ open, onClose }: DialogProps) {
           <legend className="mb-2 font-semibold">Pay with</legend>
           {([
             ["test", "New test USDC", "Mints free test USDC and shields it. The amount you shield is public, so it hints at the size of your treasury."],
-            ["balance", "My cUSDC balance", isSet(balanceHandle) ? (typeof balance.value === "bigint" ? `You hold ${formatMoney(balance.value)} cUSDC.` : "Already shielded, so no amount becomes public.") : "This wallet holds no cUSDC yet."],
+            ["balance", "My cUSDC balance", isSet(balanceHandle) ? (typeof balance.value === "bigint" ? `You hold ${formatMoney(balance.value)} cUSDC.` : "Already shielded, so no amount becomes public.") : balanceHandle === undefined ? "Looking up your balance." : "This wallet holds no cUSDC yet."],
           ] as const).map(([key, title, text]) => (
             <label key={key} className="flex cursor-pointer gap-4 rounded-control border border-line p-4 has-checked:border-volt has-disabled:cursor-not-allowed has-disabled:opacity-55">
               <input type="radio" name="source" className="mt-1 size-4 accent-volt" checked={source === key} onChange={() => setSource(key)} disabled={key === "balance" && !isSet(balanceHandle)} />
@@ -89,6 +94,7 @@ export function FundDialog({ open, onClose }: DialogProps) {
         </fieldset>
         <AmountField id="fund-amount" label="Amount" value={value} onChange={setValue} hint={source === "test" ? "Up to five wallet confirmations the first time." : "One or two wallet confirmations."} />
         {tooMuch && <p className="text-sm text-flame">This is more cUSDC than you hold.</p>}
+        {source === "balance" && typeof balance.value !== "bigint" && <p className="text-sm text-ash">Reveal your figures to see what you hold. If it is less than this amount, nothing moves.</p>}
         <Button type="submit" disabled={!amount || !data || isBusy || tooMuch} className="justify-self-start">Add funds</Button>
       </form>
     </Dialog>
@@ -133,6 +139,7 @@ export function BudgetDialog({ open, onClose }: DialogProps) {
   const [newCycle, setNewCycle] = useState(false);
   const amount = parseMoney(value);
   const isFirst = vault.cycle === 0;
+  const spent = useFigure(vault.spent, vault.address);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -150,6 +157,9 @@ export function BudgetDialog({ open, onClose }: DialogProps) {
       <form onSubmit={submit} className="grid gap-6">
         <p className="text-ash">The most your organization can pay out in one budget cycle. The contract enforces it without seeing it. Payroll managers only learn whether a payroll fits.</p>
         <AmountField id="budget-amount" label="Limit per cycle" value={value} onChange={setValue} />
+        {!isFirst && !newCycle && amount !== null && typeof spent.value === "bigint" && amount < spent.value && (
+          <p className="text-sm text-flame">This cycle has already spent {formatMoney(spent.value)}. With this limit, no payroll passes until you start a new cycle.</p>
+        )}
         {!isFirst && (
           <label className="flex cursor-pointer gap-4 rounded-control border border-line p-4 has-checked:border-volt">
             <input type="checkbox" className="mt-1 size-4 accent-volt" checked={newCycle} onChange={(e) => setNewCycle(e.target.checked)} />
