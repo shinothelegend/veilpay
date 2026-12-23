@@ -1,0 +1,32 @@
+import Link from "next/link";
+import type { ComponentProps, ReactNode } from "react";
+
+type Variant = "primary" | "secondary" | "quiet" | "danger" | "ink";
+
+const base =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-5 text-[0.9375rem] font-semibold leading-tight whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px disabled:active:translate-y-0";
+
+const variants: Record<Variant, string> = {
+  primary: "bg-volt text-graphite hover:bg-volt-deep disabled:bg-pressed disabled:text-ash",
+  secondary: "border border-edge text-bone hover:border-bone hover:bg-raised disabled:border-line disabled:text-edge",
+  quiet: "px-3 text-bone underline decoration-edge decoration-1 underline-offset-4 hover:decoration-volt disabled:text-edge disabled:no-underline",
+  danger: "border border-flame/60 text-flame hover:border-flame hover:bg-flame/10 disabled:border-line disabled:text-edge",
+  ink: "bg-graphite text-bone hover:bg-pressed",
+};
+
+export function Button({ variant = "primary", className = "", ...props }: ComponentProps<"button"> & { variant?: Variant }) {
+  return <button type="button" {...props} className={`${base} ${variants[variant]} ${className}`} />;
+}
+
+export function ButtonLink({ variant = "primary", className = "", ...props }: ComponentProps<typeof Link> & { variant?: Variant; children: ReactNode }) {
+  return <Link {...props} className={`${base} ${variants[variant]} ${className}`} />;
+}
+
+export function ExternalLink({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={`underline decoration-edge decoration-1 underline-offset-4 transition-colors hover:decoration-volt ${className}`}>
+      {children}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
