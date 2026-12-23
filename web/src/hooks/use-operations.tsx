@@ -173,15 +173,24 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
     }
   }, [account, config]);
 
+  const isBusy = Boolean(current && current.phase !== "done" && current.phase !== "failed");
+  // Leaving in the middle drops the remaining steps, so the browser asks first.
+  useEffect(() => {
+    if (!isBusy) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isBusy]);
+
   const dismiss = useCallback(() => setCurrent(null), []);
   const value = useMemo<OperationsContext>(
     () => ({
       current,
-      isBusy: Boolean(current && current.phase !== "done" && current.phase !== "failed"),
+      isBusy,
       run,
       dismiss,
     }),
-    [current, run, dismiss],
+    [current, isBusy, run, dismiss],
   );
   return <Context value={value}>{children}</Context>;
 }
