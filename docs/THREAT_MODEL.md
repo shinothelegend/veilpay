@@ -18,6 +18,7 @@ The contracts have **not been audited**. They run on a testnet with tokens that 
 | Manager | Get an approval, then use it after the limit was lowered | The guard runs again in the payment transaction | `BudgetGuard.t.sol` |
 | Manager | Pay the same payroll twice | The batch is closed before any transfer | `PayrollVault.t.sol` |
 | Anyone | Replay or reuse someone else's encrypted input | The proof binds a ciphertext to one contract and one sender | `PayrollVault.t.sol` |
+| Stranger | Add your wallet as a manager of *their* organization, so that salaries you type there become readable to them | The app never opens such an organization over one you own or chose, marks it as owned by someone else, and names the owner next to the submit button. The contract cannot prevent the invitation. | Browser check |
 | Malicious token hook | Re-enter payment | Status changes first, plus a reentrancy guard | `PayrollVault.t.sol` |
 | Removed manager | Keep paying | Role checked on every call | `PayrollVault.t.sol` |
 

@@ -114,6 +114,7 @@ export default function NewPayrollPage() {
           <Button type="submit" disabled={!ready || isBusy} className="mt-6 w-full">{encrypting ? "Working" : "Encrypt and submit"}</Button>
           <div className="mt-5 grid gap-2 text-sm text-ash">
             <p>Submitting does not pay anyone. The contract adds up the encrypted amounts and checks them against the limit. You confirm the payment next.</p>
+            {vault.role !== "owner" && <p>The owner of this organization, {shortAddress(vault.owner)}, can read every amount you submit here.</p>}
             {!revealed && <p>You will sign once more to read the result.</p>}
           </div>
         </aside>
