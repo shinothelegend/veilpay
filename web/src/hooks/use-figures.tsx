@@ -91,7 +91,8 @@ export function useFigures(): FiguresContext {
   return value;
 }
 
-export type FigureState = "empty" | "denied" | "sealed" | "opening" | "open" | "failed";
+/** `unknown`: the chain has not said yet which value this is. `empty`: it said there is none, which counts as zero. */
+export type FigureState = "unknown" | "empty" | "denied" | "sealed" | "opening" | "open" | "failed";
 
 export interface Figure {
   state: FigureState;
@@ -121,6 +122,7 @@ export function useFigure(handle: Handle | undefined, contract: Address | undefi
   });
 
   const retry = () => void query.refetch();
+  if (handle === undefined) return { state: "unknown", value: undefined, retry };
   if (!isSet(handle)) return { state: "empty", value: undefined, retry };
   if (allowed === false) return { state: "denied", value: undefined, retry };
   if (!open) return { state: "sealed", value: undefined, retry };

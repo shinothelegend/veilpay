@@ -113,7 +113,8 @@ export function usePayslips(employers: readonly Address[], contributor: Address 
       .map(({ vault, id }, i) => ({ vault, batch: toBatch(id, data[i * 2] as RawBatch), payment: data[i * 2 + 1] as Payment }))
       .sort((a, b) => b.batch.closedAt - a.batch.closedAt);
   }, [details.data, refs]);
-  return { payslips, isLoading: enabled && (paid.isPending || (refs.length > 0 && details.isPending)), error: paid.error ?? details.error };
+  const refetch = () => { void paid.refetch(); void details.refetch(); };
+  return { payslips, refetch, isLoading: enabled && (paid.isPending || (refs.length > 0 && details.isPending)), error: paid.error ?? details.error };
 }
 
 const logsClient = createPublicClient({ chain: bscTestnet, transport: http(LOGS_RPC_URL) });

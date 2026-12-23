@@ -14,10 +14,11 @@ export function Figure({ handle, contract, className = "", emptyLabel = "0.00", 
 }
 
 export function FigureView({ figure, handle, className = "", emptyLabel = "0.00", bars }: { figure: FigureData; handle: string; className?: string; emptyLabel?: string; bars?: number }) {
+  if (figure.state === "unknown") return <span className={`inline-flex min-h-[1.2em] items-center ${className}`}><span className="skeleton h-[0.7em] w-[4.5em]" /><span className="sr-only">Not loaded yet</span></span>;
   if (figure.state === "empty") return <span className={`type-figure text-ash ${className}`}>{emptyLabel}</span>;
   if (figure.state === "failed") {
     return (
-      <button type="button" onClick={figure.retry} className="text-left text-sm text-flame underline underline-offset-4">
+      <button type="button" onClick={figure.retry} className="tap relative z-10 text-left text-sm text-flame underline underline-offset-4">
         Could not be read. Try again
       </button>
     );

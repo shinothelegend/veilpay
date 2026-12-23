@@ -43,7 +43,7 @@ export default function PayPage() {
 
 function MyPay({ account }: { account: Address }) {
   const { employers, vaults, isLoading, error, refetch } = useWorkspace();
-  const { data: balance } = useReadContract({ address: CUSDC, abi: cusdcAbi, chainId: CHAIN_ID, functionName: "confidentialBalanceOf", args: [account], query: { refetchInterval: 15_000 } });
+  const { data: balance, isError: balanceFailed, refetch: refetchBalance } = useReadContract({ address: CUSDC, abi: cusdcAbi, chainId: CHAIN_ID, functionName: "confidentialBalanceOf", args: [account], query: { refetchInterval: 15_000 } });
   const slips = usePayslips(employers, account);
   const { open, isUnlocking, unlock } = useFigures();
   const [unshielding, setUnshielding] = useState(false);
@@ -55,9 +55,9 @@ function MyPay({ account }: { account: Address }) {
       <section className="panel flex min-h-[26rem] flex-col justify-between overflow-hidden p-6 sm:min-h-[30rem] sm:p-10">
       <Light tone={figure.state === "open" ? "volt" : "ice"} />
       <Art name="payslip" priority className="absolute top-6 right-1 w-44 sm:top-4 sm:right-6 sm:w-72" sizes="288px" />
-      <h1 className="type-title relative max-w-[9ch] text-xl sm:text-2xl">Your cUSDC balance</h1>
+      <h1 className="type-title relative max-w-[9ch] sm:max-w-none text-xl sm:text-2xl">Your cUSDC balance</h1>
       <div className="relative">
-      <p className="flex min-h-[1.2em] flex-wrap items-baseline gap-x-4 text-[clamp(2.75rem,10vw,7.5rem)] leading-none"><Figure handle={balance} contract={CUSDC} className="type-wide!" /></p>
+      <p className="flex min-h-[1.2em] flex-wrap items-baseline gap-x-4 text-[clamp(2.75rem,10vw,7.5rem)] leading-none">{balance === undefined && balanceFailed ? <span className="type-title text-2xl sm:text-3xl">Your balance could not be loaded.</span> : <Figure handle={balance} contract={CUSDC} className="type-wide!" />}</p>
       <p className="mt-4 max-w-md text-[#d3d8db]">Encrypted on chain. Your employer can read what it paid you, but not this balance.</p>
       {isSet(balance) && (
         <div className="mt-6 flex flex-wrap gap-3">
@@ -73,7 +73,7 @@ function MyPay({ account }: { account: Address }) {
         <h2 id="payslips" className="type-wide mb-6 text-[2rem] sm:text-[2.75rem]">Payslips</h2>
         {!FACTORY ? <Notice tone="flame">No VEILPAY factory address is configured for this build, so payslips cannot be looked up.</Notice>
           : loading ? <Loading rows={4} />
-          : error || slips.error ? <Empty title="BNB testnet did not answer" action={<Button onClick={refetch}>Try again</Button>}>Your payslips could not be loaded.</Empty>
+          : (error || slips.error) && slips.payslips.length === 0 ? <Empty title="BNB testnet did not answer" action={<Button onClick={() => { refetch(); slips.refetch(); void refetchBalance(); }}>Try again</Button>}>Your payslips could not be loaded.</Empty>
           : slips.payslips.length === 0 ? (
             <Empty art="empty" title={employers.length > 0 ? "No payments yet" : "This wallet is not on a payroll"} action={vaults.length > 0 && <ButtonLink href="/app">Open my organization</ButtonLink>}>
               {employers.length > 0 ? "You are on a payroll. Your first payslip appears here as soon as you are paid." : "Give this address to your employer. Once they add you and pay you, your payslips appear here."}

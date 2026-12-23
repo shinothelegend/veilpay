@@ -25,6 +25,7 @@ export function Verdict({ vault, batch }: { vault: Address; batch: Batch }) {
   if (state !== "open" || outcome === "awaiting") {
     const copy = {
       sealed: ["The result is encrypted", "The contract compared this payroll with the limit without decrypting either. Sign once to read its answer."],
+      unknown: ["Loading the result", "The contract's answer is still loading from BNB testnet."],
       opening: ["Reading the result", "Zama's network is computing and decrypting it for your wallet. This can take a few seconds."],
       open: ["Reading the result", "One moment."],
       denied: ["You cannot read this result", "Only the manager who submitted this payroll and the owner can."],
