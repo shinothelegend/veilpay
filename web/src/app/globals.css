@@ -19,7 +19,7 @@
   --color-ember: #ff6a3d;
   --radius-control: 12px;
   --radius-panel: 28px;
-  --ease-out-firm: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-firm: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
@@ -133,3 +133,16 @@
 
 /* The footer: the same light as the hero, at the end of the day. */
 .dawn { background: radial-gradient(130% 92% at 50% 118%, #ffe04a 0%, #ffc22a 26%, #ff8a35 44%, #d9481f 58%, rgb(110 28 16 / 0.8) 72%, transparent 90%), var(--color-graphite); }
+
+/* Dialogs rise, and leave the way they came. On a phone they are a sheet from the bottom edge. */
+.sheet {
+  --from: translateY(14px) scale(0.985);
+  opacity: 0; transform: var(--from);
+  transition: opacity 180ms ease, transform 180ms ease, display 180ms allow-discrete, overlay 180ms allow-discrete;
+  &[open] { opacity: 1; transform: none; transition-duration: 220ms, 340ms, 340ms, 340ms; transition-timing-function: ease, var(--ease-firm); }
+  @starting-style { &[open] { opacity: 0; transform: var(--from); } }
+  &::backdrop { opacity: 0; transition: opacity 200ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete; }
+  &[open]::backdrop { opacity: 1; }
+  @starting-style { &[open]::backdrop { opacity: 0; } }
+  @media (width < 40rem) { --from: translateY(40%); }
+}
