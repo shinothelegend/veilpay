@@ -130,6 +130,14 @@
 @keyframes float { from { transform: translateY(3px); } to { transform: translateY(-3px); } }
 .float { animation: float 4.5s ease-in-out infinite alternate; }
 
+/* The budget result: light with a soft front spreads from the seal, then the words settle in it. */
+@property --flood { syntax: "<percentage>"; inherits: false; initial-value: 170%; }
+@keyframes flood { from { --flood: 0%; } to { --flood: 170%; } }
+.flood { mask-image: radial-gradient(circle farthest-corner at 14% 24%, #000 calc(var(--flood) - 45%), transparent var(--flood)); animation: flood 1100ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+.flood > * { animation: rise 520ms var(--ease-firm) both; animation-delay: 260ms; }
+.flood > :nth-child(2) { animation-delay: 340ms; }
+.flood > :nth-child(3) { animation-delay: 460ms; }
+
 .veil-range:focus-visible + .veil-focus { outline: 2px solid var(--color-volt); }
 .veil-range::-webkit-slider-thumb { width: 44px; height: 400px; }
 

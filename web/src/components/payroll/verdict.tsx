@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import { useState } from "react";
 import type { Address } from "viem";
 import { useFigures } from "@/hooks/use-figures";
 import type { Batch } from "@/hooks/use-payroll";
@@ -9,10 +9,15 @@ import { Light } from "../ui/light";
 import { Seal } from "../ui/seal";
 import { useOutcome } from "./status";
 
+/** Sealed and open are equally tall, so nothing below moves when the answer arrives. */
+export const VERDICT_HEIGHT = "min-h-[25rem] sm:min-h-[23rem]";
+
 /** The Budget Guard's answer. The contract computed it under encryption, and only this batch's manager and the owner can read it. */
 export function Verdict({ vault, batch }: { vault: Address; batch: Batch }) {
   const { outcome, state, withinBudget, funded, retry } = useOutcome(vault, batch);
   const { unlock, isUnlocking } = useFigures();
+  // The light only floods in when the answer arrives in front of you, not on every visit to a payroll already read.
+  const [arrives] = useState(state !== "open");
 
   if (outcome === "cancelled") {
     return (
@@ -33,7 +38,7 @@ export function Verdict({ vault, batch }: { vault: Address; batch: Batch }) {
       empty: ["No result", "This payroll has not been checked."],
     }[state];
     return (
-      <section aria-labelledby="verdict" className="panel overflow-hidden p-6 sm:p-10">
+      <section aria-labelledby="verdict" className={`panel overflow-hidden p-6 sm:p-10 ${VERDICT_HEIGHT}`}>
         <Light tone={state === "denied" ? null : "ice"} />
         <Seal handle={batch.verdict.approved} bars={42} working={state === "opening" || state === "open"} className={`relative max-w-full overflow-hidden text-6xl sm:text-7xl ${state === "denied" ? "text-edge" : "text-ice"}`} />
         <h2 id="verdict" className="type-wide relative mt-7 text-[clamp(1.875rem,4vw,3.25rem)]">{copy[0]}</h2>
@@ -56,26 +61,24 @@ export function Verdict({ vault, batch }: { vault: Address; batch: Batch }) {
   }[outcome] as [string, string];
 
   return (
-    <motion.section
-      aria-labelledby="verdict"
-      initial={{ clipPath: "inset(0 100% 0 0)" }}
-      animate={{ clipPath: "inset(0 0% 0 0)" }}
-      transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-      className={`grain relative overflow-hidden rounded-panel p-6 sm:p-10 ${good ? "on-volt lit-volt" : "lit-ember"}`}
-    >
+    // The answer floods out from where the seal was, over the same cold panel, so the eye never loses its place.
+    <section aria-labelledby="verdict" className={`panel grid overflow-hidden ${VERDICT_HEIGHT}`}>
+    <Light tone="ice" />
+    <div className={`grain relative flex flex-col p-6 sm:p-10 ${arrives ? "flood" : ""} ${good ? "on-volt lit-volt" : "lit-ember"}`}>
       <h2 id="verdict" className="type-wide text-[clamp(2.25rem,5.4vw,4.75rem)]">{title}</h2>
-      <p className="mt-4 max-w-xl text-lg font-medium">{text}</p>
-      <dl className="mt-7 grid gap-x-10 gap-y-2 border-t border-current/25 pt-4 sm:grid-cols-2">
+      <p className="mt-4 mb-7 max-w-xl text-lg font-medium">{text}</p>
+      <dl className="mt-auto grid gap-x-10 gap-y-2 border-t border-current/25 pt-4 sm:grid-cols-2">
         <Check label="Within the spending limit" ok={withinBudget === true} />
         <Check label="Treasury can cover it" ok={funded === true} />
       </dl>
-    </motion.section>
+    </div>
+    </section>
   );
 }
 
 function Check({ label, ok }: { label: string; ok: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex items-center justify-between gap-4 sm:justify-start">
       <dt>{label}</dt>
       <dd className="flex items-center gap-2 font-bold">
         <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
