@@ -1,0 +1,22 @@
+{
+  "name": "@veilpay/contracts",
+  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Confidential payroll contracts for VEILPAY",
+  "scripts": {
+    "build": "forge build",
+    "test": "forge test",
+    "fmt": "forge fmt --check"
+  },
+  "dependencies": {
+    "@fhevm/forge": "0.14.2",
+    "@fhevm/solidity": "0.14.9",
+    "@openzeppelin/confidential-contracts": "0.5.3",
+    "@openzeppelin/contracts": "5.6.1",
+    "@openzeppelin/contracts-upgradeable": "5.6.1",
+    "encrypted-types": "0.0.4",
+    "forge-std": "git+https://github.com/foundry-rs/forge-std.git#v1.11.0"
+  },
+  "overrides": { "@fhevm/solidity": "0.14.9", "encrypted-types": "0.0.4" }
+}

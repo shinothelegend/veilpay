@@ -1,0 +1,17 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = []
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 400
+
+[rpc_endpoints]
+# The official BNB endpoints prune state within seconds, which breaks fork tests.
+bnb_smart_chain_testnet = "https://bsc-testnet-rpc.publicnode.com"
+
+[fmt]
+line_length = 110
