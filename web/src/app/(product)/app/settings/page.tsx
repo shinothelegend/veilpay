@@ -144,6 +144,17 @@ function Managers({ isOwner }: { isOwner: boolean }) {
   );
 }
 
+function CopyLink({ path }: { path: string }) {
+  const [copied, setCopied] = useState(false);
+  const link = `${window.location.origin}${path}`;
+  return (
+    <div className="flex flex-wrap gap-3">
+      <input readOnly aria-label="Link for the new owner" className="field type-narrow min-w-0 flex-1 basis-60" value={link} onFocus={(e) => e.target.select()} />
+      <Button onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true), () => setCopied(false))}>{copied ? "Copied" : "Copy link"}</Button>
+    </div>
+  );
+}
+
 function Permit() {
   const { cover, open } = useFigures();
   const { mutateAsync: revoke, isPending } = useRevokePermits();
@@ -206,11 +217,12 @@ function Ownership() {
     void run(title, ({ send }) => send(title, { address: vault.address, abi: vaultAbi, functionName: "transferOwnership", args: [to] }), { vault: vault.address });
 
   return (
-    <Section title="Transfer ownership" text="The new owner has to accept. They gain access to the treasury, the limit and the spending. You keep access to every figure you could read before.">
+    <Section title="Transfer ownership" text="The new owner has to accept. They gain access to the treasury, the limit and the spending, but not to the amounts of past payrolls. You keep access to every figure you could read before.">
       {vault.pendingOwner !== ZERO ? (
-        <div className="flex flex-wrap items-center justify-between gap-4 border-y border-line py-4">
-          <span>Waiting for <AddressLink address={vault.pendingOwner} /> to accept</span>
-          <Button variant="secondary" disabled={isBusy} onClick={() => offer(ZERO, "Withdraw the ownership offer")}>Withdraw offer</Button>
+        <div className="grid gap-4">
+          <p>Waiting for <AddressLink address={vault.pendingOwner} /> to accept. Send them this link, and ask them to open it with that wallet.</p>
+          <CopyLink path={`/accept?organization=${vault.address}`} />
+          <Button variant="secondary" className="justify-self-start" disabled={isBusy} onClick={() => offer(ZERO, "Withdraw the ownership offer")}>Withdraw offer</Button>
         </div>
       ) : (
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (address && !error) { setValue(""); offer(address, "Offer ownership"); } }}>
