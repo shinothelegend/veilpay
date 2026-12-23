@@ -15,3 +15,5 @@ next-env.d.ts
 *.log
 .vercel
 .claude/
+contracts/broadcast/**/run-latest.*.json
+contracts/broadcast/**/*.lock
