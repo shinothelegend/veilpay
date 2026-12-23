@@ -178,6 +178,15 @@
 ::view-transition-new(top-bar), ::view-transition-new(tab-bar), ::view-transition-new(operation-tray) { animation: none; }
 @keyframes page-out { to { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* A payslip is paper: ink on light, also when printed. */
+.slip-figure > *, .slip-figure .text-ice { color: var(--color-graphite); }
+.slip-mark rect { fill: var(--color-graphite); }
+@media print {
+  @page { margin: 16mm; }
+  html, body { background: #fff; color: #000; color-scheme: light; }
+  .slip { background: none; padding: 0; border-radius: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

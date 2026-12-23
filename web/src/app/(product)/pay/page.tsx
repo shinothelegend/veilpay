@@ -1,14 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, ViewTransition, type FormEvent } from "react";
 import type { Address } from "viem";
 import { useBalance, useReadContract } from "wagmi";
 import { usePendingUnshield, useResumeUnshield, useUnshield } from "@zama-fhe/react-sdk";
 import { UnshieldAlreadyFinalizedError } from "@zama-fhe/sdk";
-import { AccountButton, ConnectScreen, WrongChain } from "@/components/connect";
-import { OperationTray } from "@/components/operation-tray";
-import { RevealToggle } from "@/components/reveal-toggle";
 import { useVaultName } from "@/components/shell";
 import { Art } from "@/components/ui/art";
 import { Button, ButtonLink, ExternalLink } from "@/components/ui/button";
@@ -16,7 +13,6 @@ import { Dialog } from "@/components/ui/dialog";
 import { Figure } from "@/components/ui/figure";
 import { Light } from "@/components/ui/light";
 import { AddressLink, Empty, Field, Loading, Notice } from "@/components/ui/parts";
-import { Wordmark } from "@/components/ui/seal";
 import { useFigure, useFigures } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
 import { useBatchTransactions, usePayslips, type Batch, type Payment } from "@/hooks/use-payroll";
@@ -26,20 +22,7 @@ import { formatMoney, formatTime, parseMoney } from "@/lib/format";
 
 export default function PayPage() {
   const { account } = useWorkspace();
-  if (!account) return <ConnectScreen art="payslip" tone="ice" title="See what you earned.">Connect the wallet your employer pays. You read your own payslips here. Your colleagues cannot.</ConnectScreen>;
-  return (
-    <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-graphite/92 px-4 py-3 sm:px-10">
-        <Link href="/" className="inline-flex min-h-11 items-center text-lg"><Wordmark /></Link>
-        <div className="flex items-center gap-2"><RevealToggle /><AccountButton /></div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 pt-3 pb-36 sm:px-8 sm:pt-6">
-        <WrongChain />
-        <MyPay key={account} account={account} />
-      </main>
-      <OperationTray />
-    </div>
-  );
+  return account ? <MyPay key={account} account={account} /> : null;
 }
 
 function MyPay({ account }: { account: Address }) {
@@ -91,11 +74,13 @@ function Payslip({ vault, batch, payment }: { vault: Address; batch: Batch; paym
   const { data } = useBatchTransactions(vault, batch);
   const figure = useFigure(payment.paid, vault);
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-b border-line py-5">
+    <li className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-b border-line py-5">
       <div className="min-w-0">
-        <p className="truncate font-semibold">{vaultName(vault)}</p>
+        <Link href={`/pay/${vault}/${batch.id}`} className="block truncate font-semibold transition-colors group-hover:text-volt after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-volt">
+          <ViewTransition name={`slip-${vault}-${batch.id}`} share="morph" default="none"><span className="inline-block">{vaultName(vault)}</span></ViewTransition>
+        </Link>
         <p className="text-sm text-ash">{formatTime(batch.closedAt)}</p>
-        <p className="mt-1 flex flex-wrap gap-x-5 text-sm">{data?.closed && <ExternalLink href={txUrl(data.closed)}>View transaction</ExternalLink>}<AddressLink address={vault} className="text-ash" /></p>
+        <p className="relative z-10 mt-1 flex w-fit flex-wrap gap-x-5 text-sm">{data?.closed && <ExternalLink href={txUrl(data.closed)}>View transaction</ExternalLink>}<AddressLink address={vault} className="text-ash" /></p>
       </div>
       <div className="text-right text-2xl">
         <Figure handle={payment.paid} contract={vault} bars={16} className="font-semibold" />
