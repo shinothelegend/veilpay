@@ -8,7 +8,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Light } from "@/components/ui/light";
 import { Dialog } from "@/components/ui/dialog";
 import { Empty, Field, Loading, Notice, PageHeader } from "@/components/ui/parts";
-import { useFigures } from "@/hooks/use-figures";
+import { useFigure, useFigures } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
 import { useAddressBook, useRoster } from "@/hooks/use-payroll";
 import { isSet, useVault } from "@/hooks/use-workspace";
@@ -44,6 +44,7 @@ export default function NewPayrollPage() {
     return amount === null ? [] : [{ address: c.address, amount }];
   });
   const total = payees.reduce((sum, p) => sum + p.amount, 0n);
+  const preview = usePreview(total);
   const tooMany = filled.length > MAX_BATCH_SIZE;
   const ready = payees.length > 0 && invalid.length === 0 && !tooMany && vault.cycle > 0 && vault.role !== "former";
 
@@ -145,13 +146,14 @@ export default function NewPayrollPage() {
         </div>
 
         <aside className="panel self-start overflow-hidden p-6 lg:sticky lg:top-24" aria-label="Summary">
-          <Light tone={ready ? "volt" : null} className="opacity-40" />
+          <Light tone={!ready ? null : preview.passes === false ? "ember" : "volt"} className="opacity-40" />
           <dl className="relative grid gap-4">
             <div className="flex justify-between gap-4"><dt className="text-ash">People</dt><dd className="type-figure">{payees.length} of {MAX_BATCH_SIZE} at most</dd></div>
             <div><dt className="text-ash">Total</dt><dd className="type-figure mt-1 text-5xl font-semibold break-all">{formatMoney(total)}</dd></div>
           </dl>
+          {total > 0n && preview.text && <p role="status" className={`relative mt-4 font-medium ${preview.passes ? "" : "text-flame"}`}>{preview.text}</p>}
           {tooMany && <p className="mt-4 text-sm text-flame">One payroll holds {MAX_BATCH_SIZE} people. Submit the rest in a second one.</p>}
-          {!isSet(vault.treasury) && <p className="mt-4 text-sm text-ash">The treasury is empty, so this payroll will not be approved until the owner adds funds.</p>}
+          {!isSet(vault.treasury) && !preview.text && <p className="mt-4 text-sm text-ash">The treasury is empty, so this payroll will not be approved until the owner adds funds.</p>}
           <Button type="submit" disabled={!ready || isBusy} className="relative mt-7 min-h-14 w-full text-lg!">{encrypting ? "Working" : "Encrypt and submit"}</Button>
           <div className="relative mt-5 grid gap-2 text-sm text-[#d3d8db]">
             <p>Submitting does not pay anyone. The contract adds up the encrypted amounts and checks them against the limit. You confirm the payment next.</p>
@@ -172,4 +174,18 @@ export default function NewPayrollPage() {
     </Dialog>
     </>
   );
+}
+
+/** What the owner can already work out from their own figures. The contract decides, this only saves a failed try. */
+function usePreview(total: bigint): { passes: boolean | null; text: string | null } {
+  const vault = useVault();
+  const limit = useFigure(vault.limit, vault.address);
+  const spent = useFigure(vault.spent, vault.address);
+  const treasury = useFigure(vault.treasury, vault.address);
+  if (typeof limit.value !== "bigint" || typeof spent.value !== "bigint") return { passes: null, text: null };
+  const left = limit.value - spent.value;
+  const funds = typeof treasury.value === "bigint" ? treasury.value : isSet(vault.treasury) ? null : 0n;
+  if (total > left) return { passes: false, text: `Over the limit by ${formatMoney(total - left)}. It would not be approved.` };
+  if (funds !== null && total > funds) return { passes: false, text: `The treasury is short by ${formatMoney(total - funds)}. It would not be approved.` };
+  return { passes: true, text: `Fits. ${formatMoney(left - total)} of the limit would be left.` };
 }
