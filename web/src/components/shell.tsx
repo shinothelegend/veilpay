@@ -36,16 +36,16 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
       <a href="#main" className="sr-only z-50 bg-volt px-4 py-3 font-semibold text-graphite focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col px-4 py-6 lg:flex">
         <Link href="/" className="inline-flex min-h-11 items-center px-3 text-lg"><Wordmark /></Link>
         {vault && <WorkspacePicker className="mt-6" vaults={vaults} value={vault.address} onChange={select} nameOf={optionName} />}
-        <nav aria-label="Workspace" className="mt-6 grid gap-0.5">
+        <nav aria-label="Workspace" className="mt-6 grid gap-1">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className="flex min-h-11 items-center gap-3.5 rounded-control px-3 font-medium text-ash transition-colors hover:text-bone aria-[current=page]:bg-volt aria-[current=page]:text-graphite"
+              className="flex min-h-11 items-center gap-3.5 rounded-full px-4 font-medium text-ash transition-colors hover:bg-raised hover:text-bone aria-[current=page]:lit-volt aria-[current=page]:font-semibold aria-[current=page]:text-graphite"
             >
               <svg viewBox="0 0 18 18" className="size-4.5" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={item.icon} /></svg>
               {item.label}
@@ -59,7 +59,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-w-0">
-        <div className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-graphite px-4 py-3 sm:px-8 lg:border-0 lg:px-12 lg:pt-6">
+        <div className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-graphite/92 px-4 py-3 sm:px-8 lg:px-10 lg:pt-6">
           <Link href="/" className="inline-flex min-h-11 items-center lg:hidden"><Wordmark /></Link>
           <span className="hidden lg:block" />
           <div className="flex items-center gap-2">
@@ -67,7 +67,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <AccountButton />
           </div>
         </div>
-        <main id="main" className="mx-auto max-w-6xl px-4 pt-8 pb-36 sm:px-8 lg:px-12 lg:pt-6 lg:pb-24">
+        <main id="main" className="mx-auto max-w-7xl px-4 pt-4 pb-36 sm:px-8 lg:px-10 lg:pt-4 lg:pb-24">
           {vault && vaults.length > 1 && <WorkspacePicker className="mb-6 lg:hidden" vaults={vaults} value={vault.address} onChange={select} nameOf={optionName} />}
           <WrongChain />
           {children}

@@ -36,7 +36,7 @@ export function OperationTray() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             aria-label={current.title}
-            className="pointer-events-auto w-full rounded-lg border border-line bg-raised p-5 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.7)] sm:w-96"
+            className="pointer-events-auto w-full rounded-3xl border border-line bg-raised p-5 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.7)] sm:w-96"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
