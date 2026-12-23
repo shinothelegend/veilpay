@@ -5,7 +5,10 @@ One take on the live app, with three browser profiles prepared: **owner**, **con
 **Before you record**
 - Create the organization, add three contributors with names, fund the treasury with 50,000 and set a limit of 20,000. Do this off camera: the first encryption downloads a key and takes up to a minute.
 - Pay one payroll beforehand, so the contributor has a payslip.
+- Keep a list of names and amounts ready. **Paste a list** on the new payroll page fills them in at once. One payroll holds up to 16 people.
 - Submit one payroll under and one over the limit beforehand. If the network is slow on the day, open those.
+
+**If you have a spare half minute**, show that the guard is enforced and not advice. Submit a payroll that fits. Withdraw most of the treasury. Then pay. The transaction confirms, and the page says *Nobody was paid*: the contract checked again and moved an encrypted zero.
 
 | Time | On screen | Say |
 |---|---|---|

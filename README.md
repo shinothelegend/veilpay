@@ -16,7 +16,8 @@ VEILPAY is confidential payroll on BNB Smart Chain, built with Zama's FHEVM. Sal
 - **Private payslips.** Each contributor reads their own payment with their own wallet. Colleagues and the public cannot.
 - **Separated roles.** The owner sets the limit and controls the treasury. Managers prepare and pay payrolls without seeing either.
 - **Privacy Center.** Look at your organization as the public, the administrator or a contributor. Every row is a live read of the on-chain access list.
-- **No backend.** No server, no database, no analytics.
+- **Made for every month.** Repeat the last payroll, paste names and amounts from a spreadsheet, save a payroll as CSV, print a payslip as PDF, and hand the organization to a new owner with a link.
+- **No backend.** No server, no database, no analytics. Decrypted figures stay in the memory of the open tab and are never written to disk.
 
 It hides amounts. It does not hide wallet addresses, timing or headcount. See the [privacy model](docs/PRIVACY.md) and the [threat model](docs/THREAT_MODEL.md).
 
@@ -31,6 +32,8 @@ BNB Smart Chain testnet, chain ID 97.
 | cUSDC, Zama's ERC-7984 test token | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
 | USDC, its underlying test token | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) |
 | Zama's wrapper registry, which lists the pair | [`0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43`](https://testnet.bscscan.com/address/0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43) |
+
+The deployed bytecode of both VEILPAY contracts matches the source in this repository exactly, checked by Sourcify ([factory](https://repo.sourcify.dev/97/0xb29E601D2219a055450E80a67D7148c8bCF76BFd), [vault](https://repo.sourcify.dev/97/0x6D48d2556666E78c5a9B3D2f456161FE94d73387)).
 
 FHEVM's own addresses come from `ZamaConfig` in `@fhevm/solidity` and the `bscTestnet` preset in `@zama-fhe/sdk`. They are not copied by hand.
 
@@ -47,6 +50,8 @@ npm run dev
 Open http://localhost:3210. Every setting is optional and explained in [`web/.env.example`](web/.env.example). To send transactions you need a little test BNB from the [faucet](https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/). The app mints test USDC for you.
 
 **A first payroll.** Create an organization, add funds, set a spending limit, add contributors, then submit a payroll. Read the result and pay. Switch to a contributor's wallet and open `/pay`.
+
+`npm test` checks the rules that protect a payment from a typo: an unclear amount or a mistyped address is refused, never guessed. It also checks that decrypted figures are not written to disk.
 
 ## Work on the contracts
 
@@ -87,8 +92,9 @@ Runs a full payroll with five wallets through Zama's live relayer, including rea
 ```text
 contracts/src        four contracts
 contracts/test       unit, confidentiality, fuzz and fork tests
-web/src/app          landing page, workspace (/app), contributor dashboard (/pay)
+web/src/app          landing page, workspace (/app), contributor dashboard (/pay), ownership hand-over (/accept)
 web/src/hooks        encryption, decryption, transactions, chain state
+web/test             amounts, addresses, pasted lists, what may be stored
 web/scripts          end-to-end run, deployment record, ABI sync
 docs                 architecture, privacy model, threat model, demo script
 ```
