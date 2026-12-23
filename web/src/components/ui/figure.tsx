@@ -1,0 +1,43 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import type { Address } from "viem";
+import { useFigure, type Figure as FigureData } from "@/hooks/use-figures";
+import type { Handle } from "@/hooks/use-workspace";
+import { formatMoney } from "@/lib/format";
+import { Seal } from "./seal";
+
+/** An encrypted amount: its seal, or the figure if this wallet may read it and asked to. */
+export function Figure({ handle, contract, className = "", emptyLabel = "0.00", bars }: { handle: Handle | undefined; contract: Address; className?: string; emptyLabel?: string; bars?: number }) {
+  const figure = useFigure(handle, contract);
+  return <FigureView figure={figure} handle={handle ?? "0x"} className={className} emptyLabel={emptyLabel} bars={bars} />;
+}
+
+export function FigureView({ figure, handle, className = "", emptyLabel = "0.00", bars }: { figure: FigureData; handle: string; className?: string; emptyLabel?: string; bars?: number }) {
+  if (figure.state === "empty") return <span className={`type-figure text-ash ${className}`}>{emptyLabel}</span>;
+  if (figure.state === "failed") {
+    return (
+      <button type="button" onClick={figure.retry} className="text-left text-sm text-flame underline underline-offset-4">
+        Could not be read. Try again
+      </button>
+    );
+  }
+  const isOpen = figure.state === "open" && typeof figure.value === "bigint";
+  const label = { sealed: "Encrypted", denied: "Encrypted. Not readable by this wallet", opening: "Decrypting", open: "" }[figure.state];
+  return (
+    <span className={`type-figure relative inline-flex min-h-[1.2em] items-center ${className}`}>
+      <AnimatePresence mode="popLayout" initial={false}>
+        {isOpen ? (
+          <motion.span key="open" initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }} animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }} exit={{ opacity: 0 }}>
+            {formatMoney(figure.value as bigint)}
+          </motion.span>
+        ) : (
+          <motion.span key="sealed" exit={{ opacity: 0, scaleY: 0 }} className={figure.state === "denied" ? "text-edge" : "text-ice"} title={label}>
+            <Seal handle={handle} bars={bars} working={figure.state === "opening"} />
+            <span className="sr-only">{label}</span>
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
+  );
+}
