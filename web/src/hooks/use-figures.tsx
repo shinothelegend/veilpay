@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Address } from "viem";
 import { useReadContract } from "wagmi";
 import { useGrantPermit, useZamaSDK } from "@zama-fhe/react-sdk";
@@ -13,47 +13,75 @@ import { isSet, useWorkspace, type Handle } from "./use-workspace";
 /**
  * Decrypting figures.
  *
- * 1. `unlock` asks for one EIP-712 signature: a permit scoped to the vaults and the token in view.
+ * 1. `unlock` asks for one EIP-712 signature: a permit scoped to the contracts whose figures are on screen.
+ *    A figure of any other contract stays sealed, because reading it would make the wallet ask by surprise.
  * 2. Each figure first asks the on-chain ACL whether this wallet may read it. Only then is it requested.
  * 3. Requests made in the same moment are joined, so a page of figures costs one relayer call.
  */
 interface FiguresContext {
+  /** True when everything on screen that this wallet may read is revealed. */
   open: boolean;
+  covers: (contract: Address) => boolean;
+  /** Announces a contract with readable figures on screen. Returns the undo. */
+  want: (contract: Address) => () => void;
   isUnlocking: boolean;
   error: string | null;
+  dismiss: () => void;
   unlock: () => Promise<boolean>;
   cover: () => void;
 }
 
 const Context = createContext<FiguresContext | null>(null);
+/** The most contracts one permit can name. */
+const PERMIT_SIZE = 10;
+const NONE: ReadonlySet<Address> = new Set();
 
 export function FiguresProvider({ children }: { children: ReactNode }) {
   const { account, vault, employers } = useWorkspace();
   // Remembering who unlocked covers everything again as soon as the wallet changes.
-  const [openFor, setOpenFor] = useState<Address | null>(null);
+  const [opened, setOpened] = useState<{ by: Address; contracts: ReadonlySet<Address> } | null>(null);
+  const [wanted, setWanted] = useState<Readonly<Record<string, number>>>({});
   const [error, setError] = useState<string | null>(null);
   const { mutateAsync: grantPermit, isPending } = useGrantPermit();
 
   const unlock = useCallback(async () => {
     if (!account) return false;
     setError(null);
-    const contracts = new Set<Address>([CUSDC, ...employers.slice(-8)]);
-    if (vault) contracts.add(vault.address);
+    const before = opened?.by === account ? opened.contracts : NONE;
+    const missing = [...new Set<Address>([CUSDC, ...(vault ? [vault.address] : []), ...(Object.keys(wanted) as Address[]), ...employers.toReversed()])].filter((c) => !before.has(c));
+    // What is on screen comes first. Anyone can list a wallet as their contributor, so employers only fill what is left.
+    const contracts = missing.slice(0, PERMIT_SIZE);
     try {
-      await grantPermit([...contracts]);
-      setOpenFor(account);
+      if (contracts.length > 0) await grantPermit(contracts);
+      setOpened({ by: account, contracts: new Set([...before, ...contracts]) });
       return true;
     } catch (e) {
       setError(explainError(e));
       return false;
     }
-  }, [account, employers, vault, grantPermit]);
+  }, [account, opened, wanted, vault, employers, grantPermit]);
 
-  const cover = useCallback(() => setOpenFor(null), []);
-  const value = useMemo(
-    () => ({ open: Boolean(account) && openFor === account, isUnlocking: isPending, error, unlock, cover }),
-    [account, openFor, isPending, error, unlock, cover],
-  );
+  const cover = useCallback(() => setOpened(null), []);
+  const dismiss = useCallback(() => setError(null), []);
+  const want = useCallback((contract: Address) => {
+    const add = (step: number) =>
+      setWanted((all) => {
+        const count = (all[contract] ?? 0) + step;
+        const next = { ...all, [contract]: count };
+        if (count <= 0) delete next[contract];
+        return next;
+      });
+    add(1);
+    return () => add(-1);
+  }, []);
+  const value = useMemo(() => {
+    const contracts = account && opened?.by === account ? opened.contracts : NONE;
+    return {
+      open: contracts.size > 0 && (Object.keys(wanted) as Address[]).every((c) => contracts.has(c)),
+      covers: (contract: Address) => contracts.has(contract),
+      want, isUnlocking: isPending, error, dismiss, unlock, cover,
+    };
+  }, [account, opened, wanted, want, isPending, error, dismiss, unlock, cover]);
   return <Context value={value}>{children}</Context>;
 }
 
@@ -74,9 +102,12 @@ export interface Figure {
 /** One encrypted value, as far as the connected wallet may see it. */
 export function useFigure(handle: Handle | undefined, contract: Address | undefined): Figure {
   const { account } = useWorkspace();
-  const { open } = useFigures();
+  const { covers, want } = useFigures();
+  const open = Boolean(contract && covers(contract));
   const sdk = useZamaSDK();
   const allowed = useCanRead(handle, account);
+  const wanted = allowed === true ? contract : undefined;
+  useEffect(() => (wanted ? want(wanted) : undefined), [wanted, want]);
 
   const query = useQuery({
     queryKey: ["figure", account, contract, handle],
@@ -85,7 +116,7 @@ export function useFigure(handle: Handle | undefined, contract: Address | undefi
     staleTime: Infinity,
     gcTime: 5 * 60_000,
     // The coprocessor finishes a few seconds after the block, so an early request fails and has to be repeated.
-    retry: 8,
+    retry: (failures, error) => failures < 8 && error.name !== "SigningRejectedError",
     retryDelay: (attempt) => Math.min(1_500 * 1.4 ** attempt, 6_000),
   });
 
