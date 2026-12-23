@@ -94,7 +94,7 @@ export function Perspectives({ vault, batch, payments, nameOf }: { vault: Vault;
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-xl">
             <p className="type-title text-2xl sm:text-3xl" aria-live="polite">
-              {readable === null ? (access.isError ? "The access list did not answer" : "Asking the access list") : readable === 0 ? `Reads none of the ${checked} values` : `Reads ${readable} of the ${checked} values`}
+              {readable === null ? (access.isError ? "The access list did not answer" : "Asking the access list") : checked === 0 ? "Nothing is encrypted here yet" : readable === 0 ? `Reads none of the ${checked} values` : `Reads ${readable} of the ${checked} values`}
             </p>
             <p className="mt-2 text-ash">{current.text}</p>
           </div>
