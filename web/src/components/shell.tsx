@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { useAddressBook } from "@/hooks/use-payroll";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { shortAddress } from "@/lib/format";
@@ -27,10 +27,12 @@ export function useVaultName() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { vault, vaults, owned, select, employers } = useWorkspace();
+  const { vault, vaults, owned, select, employers, isLoading } = useWorkspace();
   const vaultName = useVaultName();
   const optionName = (v: `0x${string}`) => (owned.includes(v) ? vaultName(v) : `${vaultName(v)}, owned by someone else`);
   const isActive = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
+
+  const active = NAV.findIndex((item) => isActive(item.href));
 
   return (
     <div className="lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
@@ -38,17 +40,22 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <aside className="sticky top-0 hidden h-dvh flex-col px-4 py-6 lg:flex">
         <Link href="/" className="inline-flex min-h-11 items-center px-3 text-lg"><Wordmark /></Link>
-        {vault && <WorkspacePicker className="mt-6" vaults={vaults} value={vault.address} onChange={select} nameOf={optionName} />}
-        <nav aria-label="Workspace" className="mt-6 grid gap-1">
+        {/* The place is kept while it loads, so the menu below never moves. */}
+        <div className="mt-6 flex h-12 items-center">
+          {vault ? <WorkspacePicker className="w-full" vaults={vaults} value={vault.address} onChange={select} nameOf={optionName} /> : isLoading && <span className="skeleton h-full w-full rounded-control" />}
+        </div>
+        <nav aria-label="Workspace" className="relative mt-6 grid gap-1">
+          {/* Rows are 2.75rem high with a gap of 0.25rem, so the marker moves 3rem per row. */}
+          {active !== -1 && <span aria-hidden="true" className="lit-volt absolute inset-x-0 top-0 h-11 rounded-full transition-transform duration-350 ease-firm" style={{ transform: `translateY(${active * 3}rem)` }} />}
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className="flex min-h-11 items-center gap-3.5 rounded-full px-4 font-medium text-ash transition-colors hover:bg-raised hover:text-bone aria-[current=page]:lit-volt aria-[current=page]:font-semibold aria-[current=page]:text-graphite"
+              className="relative flex min-h-11 items-center gap-3.5 rounded-full px-4 font-medium text-ash transition-colors hover:text-bone aria-[current=page]:font-semibold aria-[current=page]:text-graphite"
             >
-              <svg viewBox="0 0 18 18" className="size-4.5" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={item.icon} /></svg>
-              {item.label}
+              <svg viewBox="0 0 18 18" className="relative size-4.5" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={item.icon} /></svg>
+              <span className="relative">{item.label}</span>
             </Link>
           ))}
         </nav>
@@ -59,7 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-w-0">
-        <div className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-graphite/92 px-4 py-3 sm:px-8 lg:px-10 lg:pt-6">
+        <div className="sticky top-0 z-30 [view-transition-name:top-bar] flex items-center justify-between gap-3 bg-graphite/92 px-4 py-3 sm:px-8 lg:px-10 lg:pt-6">
           <Link href="/" className="inline-flex min-h-11 items-center lg:hidden"><Wordmark /></Link>
           <span className="hidden lg:block" />
           <div className="flex items-center gap-2">
@@ -70,13 +77,15 @@ export function Shell({ children }: { children: ReactNode }) {
         <main id="main" className="mx-auto max-w-7xl px-4 pt-4 pb-36 sm:px-8 lg:px-10 lg:pt-4 lg:pb-24">
           {vault && vaults.length > 1 && <WorkspacePicker className="mb-6 lg:hidden" vaults={vaults} value={vault.address} onChange={select} nameOf={optionName} />}
           <WrongChain />
-          {children}
+          {/* The key drops amounts and dialogs that belong to the organization that was open before. */}
+          <ViewTransition key={pathname} enter="page" exit="page" default="none"><div key={vault?.address}>{children}</div></ViewTransition>
         </main>
       </div>
 
-      <nav aria-label="Workspace" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-graphite pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Workspace" className="fixed inset-x-0 bottom-0 z-30 [view-transition-name:tab-bar] grid grid-cols-6 border-t border-line bg-graphite pb-[env(safe-area-inset-bottom)] lg:hidden">
+        {active !== -1 && <span aria-hidden="true" className="absolute top-0 left-0 grid w-1/6 justify-center transition-transform duration-350 ease-firm" style={{ transform: `translateX(${active * 100}%)` }}><span className="lit-volt h-0.75 w-8 rounded-full" /></span>}
         {NAV.map((item) => (
-          <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className="flex min-h-16 flex-col items-center justify-center gap-1.5 text-xs font-medium text-ash aria-[current=page]:text-volt">
+          <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className="relative flex min-h-16 flex-col items-center justify-center gap-1.5 text-xs font-medium text-ash transition-colors aria-[current=page]:text-volt">
             <svg viewBox="0 0 18 18" className="size-4.5" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={item.icon} /></svg>
             {item.short}
           </Link>

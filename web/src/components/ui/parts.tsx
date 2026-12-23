@@ -1,15 +1,16 @@
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { Art, type ArtName } from "./art";
 import { addressUrl } from "@/lib/config";
 import { shortAddress } from "@/lib/format";
 import { ExternalLink } from "./button";
 
-export function PageHeader({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
+export function PageHeader({ title, children, action, morph }: { title: string; children?: ReactNode; action?: ReactNode; /** Shared with the row this page was opened from. */ morph?: string }) {
+  const heading = <h1 className={`type-title type-wide! text-[2.375rem] sm:text-[3.5rem] ${morph ? "w-fit" : "wipe"}`}>{title}</h1>;
   return (
     <header className="mb-10 scroll-mt-24 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
       <div className="max-w-2xl">
-        <h1 className="type-title type-wide! wipe text-[2.375rem] sm:text-[3.5rem]">{title}</h1>
-        {children && <p className="mt-4 text-lg text-ash">{children}</p>}
+        {morph ? <ViewTransition name={morph} share="morph" default="none">{heading}</ViewTransition> : heading}
+        {children && <p className="mt-4 text-lg text-balance text-ash">{children}</p>}
       </div>
       {action}
     </header>

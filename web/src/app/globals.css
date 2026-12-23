@@ -148,3 +148,23 @@
   @starting-style { &[open]::backdrop { opacity: 0; } }
   @media (width < 40rem) { --from: translateY(40%); }
 }
+
+/* Moving between pages: the frame stays, the page changes, and what you clicked travels with you. */
+::view-transition-group(root) { animation: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+::view-transition-old(.page) { animation: page-out 110ms ease both; }
+::view-transition-new(.page) { animation: page-in 300ms var(--ease-firm) 50ms both; }
+/* Both ends show the same words, so only the new one is drawn, at the size of the moment. Two would ghost. */
+::view-transition-old(.morph) { display: none; }
+::view-transition-new(.morph) { animation: none; width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+::view-transition-group(.morph) { animation-duration: 340ms; animation-timing-function: var(--ease-firm); z-index: 2; }
+/* The bars are lifted above the page and swap at once. Only the marker inside them moves. */
+::view-transition-group(top-bar), ::view-transition-group(tab-bar), ::view-transition-group(operation-tray) { z-index: 3; animation: none; }
+::view-transition-old(top-bar), ::view-transition-old(tab-bar), ::view-transition-old(operation-tray) { display: none; }
+::view-transition-new(top-bar), ::view-transition-new(tab-bar), ::view-transition-new(operation-tray) { animation: none; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
