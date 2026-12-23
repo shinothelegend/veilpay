@@ -9,9 +9,11 @@ import { AccountButton, ConnectScreen, WrongChain } from "@/components/connect";
 import { OperationTray } from "@/components/operation-tray";
 import { RevealToggle } from "@/components/reveal-toggle";
 import { useVaultName } from "@/components/shell";
+import { Art } from "@/components/ui/art";
 import { Button, ButtonLink, ExternalLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Figure } from "@/components/ui/figure";
+import { Light } from "@/components/ui/light";
 import { AddressLink, Empty, Field, Loading, Notice } from "@/components/ui/parts";
 import { Wordmark } from "@/components/ui/seal";
 import { useFigure, useFigures } from "@/hooks/use-figures";
@@ -26,11 +28,11 @@ export default function PayPage() {
   if (!account) return <ConnectScreen art="payslip" tone="ice" title="See what you earned.">Connect the wallet your employer pays. You read your own payslips here. Your colleagues cannot.</ConnectScreen>;
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-graphite px-4 py-3 sm:px-10">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-graphite/92 px-4 py-3 sm:px-10">
         <Link href="/" className="inline-flex min-h-11 items-center text-lg"><Wordmark /></Link>
         <div className="flex items-center gap-2"><RevealToggle /><AccountButton /></div>
       </header>
-      <main className="mx-auto max-w-4xl px-4 pt-10 pb-36 sm:px-8 sm:pt-16">
+      <main className="mx-auto max-w-5xl px-4 pt-3 pb-36 sm:px-8 sm:pt-6">
         <WrongChain />
         <MyPay key={account} account={account} />
       </main>
@@ -45,31 +47,38 @@ function MyPay({ account }: { account: Address }) {
   const slips = usePayslips(employers, account);
   const { open, isUnlocking, unlock } = useFigures();
   const [unshielding, setUnshielding] = useState(false);
+  const figure = useFigure(balance, CUSDC);
   const loading = isLoading || slips.isLoading;
 
   return (
     <>
-      <h1 className="font-semibold text-ash">Your cUSDC balance</h1>
-      <p className="mt-3 flex min-h-[1.2em] flex-wrap items-baseline gap-x-4 text-[clamp(2.75rem,9vw,6rem)] leading-none"><Figure handle={balance} contract={CUSDC} className="font-semibold" /></p>
-      <p className="mt-5 max-w-xl text-ash">Encrypted on chain. Your employer can read what it paid you, but not this balance.</p>
+      <section className="panel flex min-h-[26rem] flex-col justify-between overflow-hidden p-6 sm:min-h-[30rem] sm:p-10">
+      <Light tone={figure.state === "open" ? "volt" : "ice"} />
+      <Art name="payslip" priority className="absolute top-6 right-1 w-44 sm:top-4 sm:right-6 sm:w-72" sizes="288px" />
+      <h1 className="type-title relative max-w-[9ch] text-xl sm:text-2xl">Your cUSDC balance</h1>
+      <div className="relative">
+      <p className="flex min-h-[1.2em] flex-wrap items-baseline gap-x-4 text-[clamp(2.75rem,10vw,7.5rem)] leading-none"><Figure handle={balance} contract={CUSDC} className="type-wide!" /></p>
+      <p className="mt-4 max-w-md text-[#d3d8db]">Encrypted on chain. Your employer can read what it paid you, but not this balance.</p>
       {isSet(balance) && (
         <div className="mt-6 flex flex-wrap gap-3">
           {!open && <Button disabled={isUnlocking} onClick={() => void unlock()}>{isUnlocking ? "Sign in your wallet" : "Show what I earned"}</Button>}
-          <Button variant="secondary" onClick={() => setUnshielding(true)}>Convert to USDC</Button>
+          <Button variant="bone" onClick={() => setUnshielding(true)}>Convert to USDC</Button>
         </div>
       )}
+      </div>
+      </section>
       <PendingUnshield />
 
       <section aria-labelledby="payslips" className="mt-16">
-        <h2 id="payslips" className="type-title mb-5 text-3xl">Payslips</h2>
+        <h2 id="payslips" className="type-wide mb-6 text-[2rem] sm:text-[2.75rem]">Payslips</h2>
         {!FACTORY ? <Notice tone="flame">No VEILPAY factory address is configured for this build, so payslips cannot be looked up.</Notice>
           : loading ? <Loading rows={4} />
           : error || slips.error ? <Empty title="BNB testnet did not answer" action={<Button onClick={refetch}>Try again</Button>}>Your payslips could not be loaded.</Empty>
           : slips.payslips.length === 0 ? (
-            <Empty title={employers.length > 0 ? "No payments yet" : "This wallet is not on a payroll"} action={vaults.length > 0 && <ButtonLink href="/app">Open my organization</ButtonLink>}>
+            <Empty art="empty" title={employers.length > 0 ? "No payments yet" : "This wallet is not on a payroll"} action={vaults.length > 0 && <ButtonLink href="/app">Open my organization</ButtonLink>}>
               {employers.length > 0 ? "You are on a payroll. Your first payslip appears here as soon as you are paid." : "Give this address to your employer. Once they add you and pay you, your payslips appear here."}
             </Empty>
-          ) : <ul className="border-t border-line">{slips.payslips.map((s) => <Payslip key={`${s.vault}-${s.batch.id}`} {...s} />)}</ul>}
+          ) : <ul className="rows">{slips.payslips.map((s) => <Payslip key={`${s.vault}-${s.batch.id}`} {...s} />)}</ul>}
       </section>
       <UnshieldDialog open={unshielding} onClose={() => setUnshielding(false)} account={account} balanceHandle={balance} />
     </>
