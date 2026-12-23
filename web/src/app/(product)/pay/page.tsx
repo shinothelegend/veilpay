@@ -23,7 +23,7 @@ import { formatMoney, formatTime, parseMoney } from "@/lib/format";
 
 export default function PayPage() {
   const { account } = useWorkspace();
-  if (!account) return <ConnectScreen title="See what you earned.">Connect the wallet your employer pays. Only you can read your payslips here. Your colleagues cannot.</ConnectScreen>;
+  if (!account) return <ConnectScreen art="payslip" tone="ice" title="See what you earned.">Connect the wallet your employer pays. You read your own payslips here. Your colleagues cannot.</ConnectScreen>;
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-graphite px-4 py-3 sm:px-10">
