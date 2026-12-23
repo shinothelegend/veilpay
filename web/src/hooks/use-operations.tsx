@@ -1,10 +1,10 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Abi, Address, ContractFunctionArgs, ContractFunctionName, Hash, TransactionReceipt } from "viem";
 import { useConfig, useConnection, useSwitchChain } from "wagmi";
-import { simulateContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
+import { getTransactionReceipt, simulateContract, waitForTransactionReceipt, writeContract } from "wagmi/actions";
 import { useEncrypt } from "@zama-fhe/react-sdk";
 import { CHAIN_ID } from "@/lib/config";
 import { explainError } from "@/lib/errors";
@@ -51,6 +51,11 @@ interface RunOptions {
   batchId?: number;
 }
 
+/** The wallet replaced a transaction with an empty one, so the step never happened. */
+class TransactionCancelledError extends Error {
+  name = "TransactionCancelledError";
+}
+
 interface OperationsContext {
   current: Operation | null;
   isBusy: boolean;
@@ -63,7 +68,12 @@ export const logKey = (account: string | undefined) => `veilpay.transactions.${a
 
 function record(account: Address, entry: LoggedTransaction) {
   const log = readStored<LoggedTransaction[]>(logKey(account), []);
-  writeStored(logKey(account), [entry, ...log.filter((e) => e.hash !== entry.hash)].slice(0, 200));
+  const known = log.some((e) => e.hash === entry.hash);
+  writeStored(logKey(account), known ? log.map((e) => (e.hash === entry.hash ? entry : e)) : [entry, ...log].slice(0, 200));
+}
+
+function forget(account: Address, hash: Hash) {
+  writeStored(logKey(account), readStored<LoggedTransaction[]>(logKey(account), []).filter((e) => e.hash !== hash));
 }
 
 export function OperationsProvider({ children }: { children: ReactNode }) {
@@ -110,13 +120,24 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
           const entry = { hash, label, vault: options.vault ?? null, batchId: options.batchId ?? null, time: Math.floor(Date.now() / 1000) };
           record(account, { ...entry, status: "pending" });
           patch((op) => ({ phase: "executing", transactions: [...op.transactions, { label, hash, confirmed: false }] }));
-          const receipt = await waitForTransactionReceipt(config, { hash, chainId: CHAIN_ID });
-          record(account, { ...entry, status: receipt.status === "success" ? "confirmed" : "reverted" });
+          let cancelled = false;
+          const receipt = await waitForTransactionReceipt(config, { hash, chainId: CHAIN_ID, onReplaced: ({ reason }) => { cancelled = reason !== "repriced"; } });
+          const mined = receipt.transactionHash;
+          if (mined !== hash) {
+            // Sped up or cancelled in the wallet. The first hash will never be mined.
+            forget(account, hash);
+            patch((op) => ({ transactions: op.transactions.map((t) => (t.hash === hash ? { ...t, hash: mined } : t)) }));
+            if (cancelled) {
+              patch((op) => ({ transactions: op.transactions.filter((t) => t.hash !== mined) }));
+              throw new TransactionCancelledError("You cancelled this transaction in your wallet. Nothing was changed.");
+            }
+          }
+          record(account, { ...entry, hash: mined, status: receipt.status === "success" ? "confirmed" : "reverted" });
           if (receipt.status !== "success") throw new Error("The transaction was mined but reverted. Nothing was changed.");
           // Mined. Two more blocks, so a short reorganization cannot undo what the next step builds on.
           patch({ phase: "confirming" });
-          await waitForTransactionReceipt(config, { hash, chainId: CHAIN_ID, confirmations: 3 });
-          patch((op) => ({ transactions: op.transactions.map((t) => (t.hash === hash ? { ...t, confirmed: true } : t)) }));
+          await waitForTransactionReceipt(config, { hash: mined, chainId: CHAIN_ID, confirmations: 3 });
+          patch((op) => ({ transactions: op.transactions.map((t) => (t.hash === mined ? { ...t, confirmed: true } : t)) }));
           return receipt;
         },
       };
@@ -140,6 +161,17 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
     },
     [account, chainId, config, encryptValues, queryClient, switchChain],
   );
+
+  // A closed tab leaves its last transaction logged as pending. Ask the chain how it ended.
+  useEffect(() => {
+    if (!account) return;
+    const open = readStored<LoggedTransaction[]>(logKey(account), []).filter((e) => e.status === "pending");
+    for (const entry of open.slice(0, 10)) {
+      getTransactionReceipt(config, { hash: entry.hash, chainId: CHAIN_ID })
+        .then((receipt) => record(account, { ...entry, status: receipt.status === "success" ? "confirmed" : "reverted" }))
+        .catch(() => undefined); // Not mined, or no longer known. It stays marked as not confirmed.
+    }
+  }, [account, config]);
 
   const dismiss = useCallback(() => setCurrent(null), []);
   const value = useMemo<OperationsContext>(
