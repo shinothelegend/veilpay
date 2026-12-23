@@ -1,0 +1,12 @@
+{
+  "chainId": 97,
+  "network": "BNB Smart Chain testnet",
+  "factory": "0xb29E601D2219a055450E80a67D7148c8bCF76BFd",
+  "implementation": "0x6D48d2556666E78c5a9B3D2f456161FE94d73387",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "demoVault": "0xF0752Bf31923B721DA2e8a22F70B72fE15d7Fc3a",
+  "transaction": "0x9cc32f15e11cb15c46687861395576cea868eb15452790c61b0c619ce02dedde",
+  "block": 150138216,
+  "deployedAt": "2026-12-23T10:46:12.000Z",
+  "deployer": "0xfcbfdfCa5D57a66D5A3f1fcd4b8c7883C515D2ab"
+}

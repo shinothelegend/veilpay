@@ -16,6 +16,8 @@ Enforced by the FHEVM access control list, set in the contracts, and checked in 
 | Requested amount per person | yes | yes | no | no | no |
 | Amount paid per person | yes | yes | no | their own only | no |
 
+"Owner" is the owner of that one organization. If you manage payroll for someone else, they can read every amount you submit there.
+
 VEILPAY never marks a value as publicly decryptable.
 
 ## What is public

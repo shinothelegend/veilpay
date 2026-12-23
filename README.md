@@ -24,8 +24,8 @@ BNB Smart Chain testnet, chain ID 97.
 
 | Contract | Address |
 |---|---|
-| VEILPAY factory | <!-- factory -->not deployed yet<!-- /factory --> |
-| Vault implementation | <!-- implementation -->not deployed yet<!-- /implementation --> |
+| VEILPAY factory | <!-- factory -->[`0xb29E601D2219a055450E80a67D7148c8bCF76BFd`](https://testnet.bscscan.com/address/0xb29E601D2219a055450E80a67D7148c8bCF76BFd)<!-- /factory --> |
+| Vault implementation | <!-- implementation -->[`0x6D48d2556666E78c5a9B3D2f456161FE94d73387`](https://testnet.bscscan.com/address/0x6D48d2556666E78c5a9B3D2f456161FE94d73387)<!-- /implementation --> |
 | cUSDC, Zama's ERC-7984 test token | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
 | USDC, its underlying test token | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) |
 | Zama's wrapper registry, which lists the pair | [`0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43`](https://testnet.bscscan.com/address/0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43) |
@@ -42,7 +42,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3210. Every setting is optional and explained in [`web/.env.example`](web/.env.example). To send transactions you need a little test BNB from the [faucet](https://www.bnbchain.org/en/testnet-faucet). The app mints test USDC for you.
+Open http://localhost:3210. Every setting is optional and explained in [`web/.env.example`](web/.env.example). To send transactions you need a little test BNB from the [faucet](https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/). The app mints test USDC for you.
 
 **A first payroll.** Create an organization, add funds, set a spending limit, add contributors, then submit a payroll. Read the result and pay. Switch to a contributor's wallet and open `/pay`.
 
@@ -64,12 +64,12 @@ The unit tests cover the guard's arithmetic, including a fuzz test against a pla
 ```bash
 cd contracts
 cast wallet import veilpay --interactive
-forge script script/Deploy.s.sol --rpc-url bnb_smart_chain_testnet --account veilpay --broadcast
+forge script script/Deploy.s.sol --rpc-url bnb_smart_chain_testnet --account veilpay --broadcast --legacy --with-gas-price 100000000
 cd ../web
 node scripts/record-deployment.mjs <factory> <transaction hash>
 ```
 
-The script refuses any chain other than BNB testnet, and any token that Zama's registry does not list. The second command checks the deployment on chain before it writes the address into the app.
+The fee is set explicitly because Forge underestimates it on this network, which leaves the transaction stuck. The script refuses any chain other than BNB testnet, and any token that Zama's registry does not list. The second command checks the deployment on chain before it writes the address into the app.
 
 ### End to end, on the live network
 
@@ -78,7 +78,7 @@ cd web
 node scripts/e2e.mjs
 ```
 
-Runs a full payroll with five wallets through Zama's live relayer, including real decryption and the denials. It reads throwaway keys from `contracts/.env.testnet`, which is never committed, and writes the transaction hashes to `docs/evidence/`.
+Runs a full payroll with five wallets through Zama's live relayer, including real decryption and the denials. It reads throwaway keys from `contracts/.env.testnet`, which is never committed, and writes the transaction hashes to `docs/evidence/`. The [latest run](docs/evidence/e2e-latest.json) passed all 19 checks on BNB testnet.
 
 ## Repository
 

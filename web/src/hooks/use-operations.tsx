@@ -105,7 +105,8 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
           // Simulating first turns a revert into a readable reason, before the user signs or pays anything.
           const { request } = await simulateContract(config, { ...call, account, chainId: CHAIN_ID } as Parameters<typeof simulateContract>[1]);
           patch({ phase: "signing" });
-          const hash = await writeContract(config, request as Parameters<typeof writeContract>[1]);
+          // The simulated request carries only the called function's ABI. The full one can also name a revert.
+          const hash = await writeContract(config, { ...request, abi: call.abi } as Parameters<typeof writeContract>[1]);
           const entry = { hash, label, vault: options.vault ?? null, batchId: options.batchId ?? null, time: Math.floor(Date.now() / 1000) };
           record(account, { ...entry, status: "pending" });
           patch((op) => ({ phase: "executing", transactions: [...op.transactions, { label, hash, confirmed: false }] }));

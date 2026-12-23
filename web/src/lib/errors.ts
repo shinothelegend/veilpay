@@ -1,5 +1,7 @@
 import { BaseError, ContractFunctionRevertedError, InsufficientFundsError, UserRejectedRequestError } from "viem";
 
+const NO_GAS = "This wallet has too little test BNB to pay the network fee. Get some from the faucet.";
+
 /** Contract errors, in words that say what to do next. */
 const REVERTS: Record<string, string> = {
   NotOwner: "Only the organization's owner can do this. Switch to the owner's wallet.",
@@ -28,7 +30,7 @@ const SDK_ERRORS: Record<string, string> = {
 export function explainError(error: unknown): string {
   if (error instanceof BaseError) {
     if (error.walk((e) => e instanceof UserRejectedRequestError)) return "You declined the request in your wallet. Nothing was sent.";
-    if (error.walk((e) => e instanceof InsufficientFundsError)) return "This wallet has too little test BNB to pay the network fee. Get some from the faucet.";
+    if (error.walk((e) => e instanceof InsufficientFundsError)) return NO_GAS;
     const revert = error.walk((e) => e instanceof ContractFunctionRevertedError);
     if (revert instanceof ContractFunctionRevertedError) {
       const name = revert.data?.errorName ?? "";
@@ -38,6 +40,9 @@ export function explainError(error: unknown): string {
     return error.shortMessage;
   }
   if (error instanceof Error) {
+    // The Zama SDK wraps the wallet's and the contract's errors. The reason is in the cause.
+    if (error.cause instanceof BaseError) return explainError(error.cause);
+    if (/insufficient funds/i.test(`${error.message} ${error.cause instanceof Error ? error.cause.message : ""}`)) return NO_GAS;
     if (/rejected|denied/i.test(error.message)) return "You declined the request in your wallet. Nothing was sent.";
     return SDK_ERRORS[error.name] ?? error.message;
   }

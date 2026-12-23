@@ -27,8 +27,9 @@ export function useVaultName() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { vault, vaults, select, employers } = useWorkspace();
+  const { vault, vaults, owned, select, employers } = useWorkspace();
   const vaultName = useVaultName();
+  const optionName = (v: `0x${string}`) => (owned.includes(v) ? vaultName(v) : `${vaultName(v)}, owned by someone else`);
   const isActive = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
 
   return (
@@ -37,7 +38,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-4 py-6 lg:flex">
         <Link href="/" className="inline-flex min-h-11 items-center px-3 text-lg"><Wordmark /></Link>
-        {vault && <WorkspacePicker className="mt-6" vaults={vaults} value={vault.address} onChange={select} nameOf={vaultName} />}
+        {vault && <WorkspacePicker className="mt-6" vaults={vaults} value={vault.address} onChange={select} nameOf={optionName} />}
         <nav aria-label="Workspace" className="mt-6 grid gap-0.5">
           {NAV.map((item) => (
             <Link
@@ -67,7 +68,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <main id="main" className="mx-auto max-w-6xl px-4 pt-8 pb-36 sm:px-8 lg:px-12 lg:pt-6 lg:pb-24">
-          {vault && vaults.length > 1 && <WorkspacePicker className="mb-6 lg:hidden" vaults={vaults} value={vault.address} onChange={select} nameOf={vaultName} />}
+          {vault && vaults.length > 1 && <WorkspacePicker className="mb-6 lg:hidden" vaults={vaults} value={vault.address} onChange={select} nameOf={optionName} />}
           <WrongChain />
           {children}
         </main>
@@ -86,7 +87,7 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-function WorkspacePicker({ vaults, value, onChange, nameOf, className = "" }: { vaults: readonly `0x${string}`[]; value: `0x${string}`; onChange: (v: `0x${string}`) => void; nameOf: (v: string) => string; className?: string }) {
+function WorkspacePicker({ vaults, value, onChange, nameOf, className = "" }: { vaults: readonly `0x${string}`[]; value: `0x${string}`; onChange: (v: `0x${string}`) => void; nameOf: (v: `0x${string}`) => string; className?: string }) {
   if (vaults.length < 2) return <p className={`truncate px-3 font-semibold ${className}`}>{nameOf(value)}</p>;
   return (
     <label className={`block ${className}`}>
