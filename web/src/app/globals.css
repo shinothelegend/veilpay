@@ -29,6 +29,8 @@
     color-scheme: dark;
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    /* Clears the sticky top bar, for page changes, links and keyboard focus. */
+    scroll-padding-top: 5.5rem;
   }
   body {
     font-family: var(--font-sans);

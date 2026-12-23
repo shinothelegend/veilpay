@@ -6,7 +6,7 @@ import { ExternalLink } from "./button";
 
 export function PageHeader({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <header className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+    <header className="mb-10 scroll-mt-24 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
       <div className="max-w-2xl">
         <h1 className="type-title type-wide! wipe text-[2.375rem] sm:text-[3.5rem]">{title}</h1>
         {children && <p className="mt-4 text-lg text-ash">{children}</p>}
