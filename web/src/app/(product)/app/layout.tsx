@@ -1,17 +1,19 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { ConnectScreen } from "@/components/connect";
 import { OperationTray } from "@/components/operation-tray";
 import { Shell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
-import { Empty, Loading } from "@/components/ui/parts";
+import { Empty, Loading, LoadingOverview } from "@/components/ui/parts";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { CreateOrganization } from "@/components/create-organization";
 import { FACTORY } from "@/lib/config";
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const { account, vault, vaults, isLoading, error, refetch } = useWorkspace();
+  const pathname = usePathname();
 
   if (!FACTORY) {
     return (
@@ -30,7 +32,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       </Shell>
     );
   }
-  if (isLoading) return <Shell><Loading rows={5} /></Shell>;
+  if (isLoading) return <Shell>{pathname === "/app" ? <LoadingOverview /> : <><span className="skeleton mt-1 mb-14 block h-12 w-64 max-w-full" /><Loading rows={5} /></>}</Shell>;
   if (vaults.length === 0 || !vault) return <><CreateOrganization /><OperationTray /></>;
   return <Shell>{children}</Shell>;
 }

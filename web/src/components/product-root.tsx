@@ -9,7 +9,7 @@ const Providers = dynamic(() => import("./providers"), {
   loading: () => (
     <div role="status" className="grid min-h-dvh place-items-center">
       <span className="sr-only">Loading VEILPAY</span>
-      <Wordmark className="skeleton bg-transparent! text-xl" />
+      <Wordmark className="waiting bg-transparent! text-xl" />
     </div>
   ),
 });

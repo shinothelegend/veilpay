@@ -46,11 +46,31 @@ export function AddressLink({ address, className = "" }: { address: string; clas
 
 export function Loading({ rows = 3, label = "Loading from BNB testnet" }: { rows?: number; label?: string }) {
   return (
-    <div role="status" className="grid gap-4 py-2">
+    <div role="status" className="panel px-6 py-1 sm:px-7">
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, i) => (
-        <span key={i} className="skeleton block h-6" style={{ width: `${88 - i * 14}%` }} />
+        <span key={i} className="flex items-center justify-between gap-6 border-b border-line py-5.5 last:border-0">
+          <span className="grid flex-1 gap-2.5"><span className="skeleton h-4" style={{ width: `${34 - (i % 3) * 6}%` }} /><span className="skeleton h-3" style={{ width: `${48 - (i % 2) * 10}%` }} /></span>
+          <span className="skeleton h-5 w-20" />
+        </span>
       ))}
+    </div>
+  );
+}
+
+/** The Overview before it is loaded: the same two panels at the same size, so nothing jumps when they fill. */
+export function LoadingOverview() {
+  return (
+    <div role="status" className="grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <span className="sr-only">Loading from BNB testnet</span>
+      <div className="panel flex min-h-[23rem] flex-col justify-between p-6 sm:min-h-[27rem] sm:p-10">
+        <span className="skeleton h-6 w-28" />
+        <span className="grid gap-5"><span className="skeleton h-16 w-3/5 sm:h-24" /><span className="skeleton h-5 w-20" /><span className="skeleton h-11 w-56 max-w-full rounded-full" /></span>
+      </div>
+      <div className="panel flex min-h-72 flex-col justify-between p-6 sm:p-8">
+        <span className="grid gap-7"><span className="skeleton h-6 w-44" /><span className="skeleton h-14 rounded-2xl" /></span>
+        <span className="grid gap-4"><span className="skeleton h-5" /><span className="skeleton h-5" /></span>
+      </div>
     </div>
   );
 }
