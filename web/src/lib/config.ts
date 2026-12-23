@@ -3,8 +3,9 @@ import { deployment } from "./deployment";
 
 export const CHAIN_ID = 97;
 export const EXPLORER = "https://testnet.bscscan.com";
-export const FAUCET = "https://www.bnbchain.org/en/testnet-faucet";
-export const REPO = process.env.NEXT_PUBLIC_REPO_URL || null;
+/** The docs page and not the faucet itself: that one asks for a mainnet balance, and this lists the alternatives. */
+export const FAUCET = "https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/";
+export const REPO = process.env.NEXT_PUBLIC_REPO_URL || "https://github.com/shinothelegend/veilpay";
 
 export const RPC_URL = process.env.NEXT_PUBLIC_RPC_URL || "https://bsc-testnet-dataseed.bnbchain.org";
 export const LOGS_RPC_URL = process.env.NEXT_PUBLIC_LOGS_RPC_URL || "https://bsc-testnet-rpc.publicnode.com";
