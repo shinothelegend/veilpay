@@ -112,7 +112,7 @@ export function Perspectives({ vault, batch, payments, nameOf }: { vault: Vault;
         </div>
         <ul className="rows mt-6">
           {lines.map((line, i) => (
-            <li key={line.label} className="grid min-h-15 grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-6 border-b border-line py-3">
+            <li key={i} className="grid min-h-15 grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-6 border-b border-line py-3">
               <span className="min-w-0 truncate">{line.label}</span>
               <Cell line={line} vault={vault.address} allowed={answers?.[i]} mine={current.address !== null && current.address === account} />
             </li>
