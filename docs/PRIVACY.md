@@ -30,10 +30,12 @@ VEILPAY never marks a value as publicly decryptable.
 
 ## What the app does with your data
 
-- Amounts are encrypted in the browser before a transaction is built. The app never sends, logs or stores the figures you type. Decrypted figures are cached by the Zama SDK in this browser's IndexedDB.
+- Amounts are encrypted in the browser before a transaction is built. The app never sends, logs or stores the figures you type. Decrypted figures stay in the memory of the open tab. They are never written to disk, so after a reload they are decrypted again.
+- One signature creates a permit for at most ten contracts: cUSDC, your organization and the employers on screen. It lasts one day, is kept in this browser's IndexedDB, and can be removed in Settings. Its session key stays for up to 30 days, and needs a new signature before it can request anything.
+- **What you export is no longer encrypted.** A payroll saved as CSV and a printed payslip hold plain amounts. The app says so before it saves a payroll. Keep the files as safe as any salary list.
 - Names of people and organizations stay in `localStorage`. On chain a contributor is only an address.
 - The app has no server and no analytics, and the Zama SDK's telemetry is switched off.
-- Your RPC provider and Zama's relayer see your IP address and which encrypted values you ask about. They do not receive amounts from the app.
+- These services see your IP address: two BNB testnet nodes, Zama's relayer, the Ethereum testnet node Zama's SDK uses to verify keys, and the Amazon S3 bucket that holds the public encryption key. The BNB nodes and the relayer also see which encrypted values you ask about. None of them receives an amount from the app.
 
 ## What can still be inferred
 
