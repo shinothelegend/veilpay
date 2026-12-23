@@ -8,8 +8,8 @@ export function RevealToggle({ className = "" }: { className?: string }) {
   const { open, isUnlocking, unlock, cover, error } = useFigures();
   return (
     <div className={`relative ${className}`}>
-      <Button variant="secondary" disabled={isUnlocking} aria-pressed={open} onClick={() => (open ? cover() : void unlock())} className="px-4">
-        <svg viewBox="0 0 18 18" className="size-4.5 text-volt" fill="currentColor" aria-hidden="true">
+      <Button variant={open ? "primary" : "secondary"} disabled={isUnlocking} aria-pressed={open} onClick={() => (open ? cover() : void unlock())} className="px-4">
+        <svg viewBox="0 0 18 18" className="size-4.5" fill="currentColor" aria-hidden="true">
           {open ? (
             <><rect x="1" y="3" width="2" height="12" /><rect x="5" y="6" width="2" height="9" /><rect x="9" y="4" width="3" height="11" /><rect x="14" y="7" width="2" height="8" /></>
           ) : (
