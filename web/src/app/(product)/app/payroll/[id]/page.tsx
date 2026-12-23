@@ -59,12 +59,12 @@ function Detail({ batch, payments }: { batch: Batch; payments: readonly Payment[
       )}
       {isPending && canAct && outcome === "awaiting" && <p className="mt-3 text-sm text-ash">You can pay once you have read the result.</p>}
 
-      <div className="mt-14 grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="mt-14 grid gap-x-5 gap-y-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <section aria-labelledby="people-heading">
           <div className="mb-4 flex items-baseline justify-between gap-4">
             <h2 id="people-heading" className="type-title text-2xl">{paidOut ? "What was paid" : "Amounts"}</h2>
           </div>
-          <ul className="border-t border-line">
+          <ul className="rows">
             {payments.map((p) => {
               const name = nameOf(p.contributor);
               return (
@@ -75,7 +75,7 @@ function Detail({ batch, payments }: { batch: Batch; payments: readonly Payment[
               );
             })}
           </ul>
-          <p className="flex items-center justify-between gap-5 py-4 text-xl font-semibold"><span>{paidOut ? "Total requested" : "Total"}</span><Figure handle={batch.total} contract={vault.address} bars={14} /></p>
+          <p className="flex items-center justify-between gap-5 px-5 py-5 text-xl sm:px-7 font-semibold"><span>{paidOut ? "Total requested" : "Total"}</span><Figure handle={batch.total} contract={vault.address} bars={14} /></p>
         </section>
         <Timeline batch={batch} />
       </div>
@@ -107,15 +107,15 @@ function Timeline({ batch }: { batch: Batch }) {
   return (
     <section aria-labelledby="record-heading">
       <h2 id="record-heading" className="type-title mb-4 text-2xl">Public record</h2>
-      <dl className="grid gap-5 border-t border-line pt-5 text-[0.9375rem]">
+      <dl className="panel grid gap-5 p-6 text-[0.9375rem]">
         <div>
           <dt className="font-semibold">Submitted</dt>
-          <dd className="mt-0.5 grid gap-0.5"><span className="text-ash">{formatTime(batch.submittedAt)} by <AddressLink address={batch.manager} /></span>{link(data?.submitted)}</dd>
+          <dd className="mt-0.5 grid gap-0.5 pointer-coarse:gap-5"><span className="text-ash">{formatTime(batch.submittedAt)} by <AddressLink address={batch.manager} /></span>{link(data?.submitted)}</dd>
         </div>
         {batch.closedBlock > 0 && (
           <div>
             <dt className="font-semibold">{batch.status === "executed" ? "Executed" : "Cancelled"}</dt>
-            <dd className="mt-0.5 grid gap-0.5"><span className="text-ash">{formatTime(batch.closedAt)} by <AddressLink address={batch.closedBy} /></span>{link(data?.closed)}</dd>
+            <dd className="mt-0.5 grid gap-0.5 pointer-coarse:gap-5"><span className="text-ash">{formatTime(batch.closedAt)} by <AddressLink address={batch.closedBy} /></span>{link(data?.closed)}</dd>
           </div>
         )}
         <div><dt className="font-semibold">Contract</dt><dd className="mt-0.5"><AddressLink address={vault.address} /></dd></div>

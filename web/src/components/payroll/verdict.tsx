@@ -5,6 +5,7 @@ import type { Address } from "viem";
 import { useFigures } from "@/hooks/use-figures";
 import type { Batch } from "@/hooks/use-payroll";
 import { Button } from "../ui/button";
+import { Light } from "../ui/light";
 import { Seal } from "../ui/seal";
 import { useOutcome } from "./status";
 
@@ -15,7 +16,7 @@ export function Verdict({ vault, batch }: { vault: Address; batch: Batch }) {
 
   if (outcome === "cancelled") {
     return (
-      <section aria-labelledby="verdict" className="border-y border-line py-8">
+      <section aria-labelledby="verdict" className="panel p-6 sm:p-10">
         <h2 id="verdict" className="type-title text-3xl">This payroll was cancelled.</h2>
         <p className="mt-2 max-w-xl text-ash">Nobody was paid, and it can no longer be paid.</p>
       </section>
@@ -31,12 +32,13 @@ export function Verdict({ vault, batch }: { vault: Address; batch: Batch }) {
       empty: ["No result", "This payroll has not been checked."],
     }[state];
     return (
-      <section aria-labelledby="verdict" className="border-y border-ice-dim py-8">
-        <Seal handle={batch.verdict.approved} bars={42} working={state === "opening" || state === "open"} className={`max-w-full overflow-hidden text-5xl sm:text-6xl ${state === "denied" ? "text-edge" : "text-ice"}`} />
-        <h2 id="verdict" className="type-title mt-6 text-3xl">{copy[0]}</h2>
-        <p className="mt-2 max-w-xl text-ash">{copy[1]}</p>
-        {state === "sealed" && <Button className="mt-6" disabled={isUnlocking} onClick={() => void unlock()}>{isUnlocking ? "Sign in your wallet" : "Read the result"}</Button>}
-        {state === "failed" && <Button className="mt-6" variant="secondary" onClick={retry}>Try again</Button>}
+      <section aria-labelledby="verdict" className="panel overflow-hidden p-6 sm:p-10">
+        <Light tone={state === "denied" ? null : "ice"} />
+        <Seal handle={batch.verdict.approved} bars={42} working={state === "opening" || state === "open"} className={`relative max-w-full overflow-hidden text-6xl sm:text-7xl ${state === "denied" ? "text-edge" : "text-ice"}`} />
+        <h2 id="verdict" className="type-wide relative mt-7 text-[clamp(1.875rem,4vw,3.25rem)]">{copy[0]}</h2>
+        <p className="relative mt-3 max-w-xl text-lg text-[#d3d8db]">{copy[1]}</p>
+        {state === "sealed" && <Button className="relative mt-7 min-h-14 px-8 text-lg!" disabled={isUnlocking} onClick={() => void unlock()}>{isUnlocking ? "Sign in your wallet" : "Read the result"}</Button>}
+        {state === "failed" && <Button className="relative mt-6" variant="secondary" onClick={retry}>Try again</Button>}
       </section>
     );
   }
@@ -58,10 +60,10 @@ export function Verdict({ vault, batch }: { vault: Address; batch: Batch }) {
       initial={{ clipPath: "inset(0 100% 0 0)" }}
       animate={{ clipPath: "inset(0 0% 0 0)" }}
       transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-      className={`-mx-4 px-4 py-8 sm:mx-0 sm:px-8 ${good ? "on-volt bg-volt text-graphite" : "bg-flame text-graphite"}`}
+      className={`grain relative overflow-hidden rounded-panel p-6 sm:p-10 ${good ? "on-volt lit-volt" : "lit-ember"}`}
     >
-      <h2 id="verdict" className="type-wide text-[clamp(2rem,4.6vw,3.5rem)]">{title}</h2>
-      <p className="mt-3 max-w-xl font-medium">{text}</p>
+      <h2 id="verdict" className="type-wide text-[clamp(2.25rem,5.4vw,4.75rem)]">{title}</h2>
+      <p className="mt-4 max-w-xl text-lg font-medium">{text}</p>
       <dl className="mt-7 grid gap-x-10 gap-y-2 border-t border-current/25 pt-4 sm:grid-cols-2">
         <Check label="Within the spending limit" ok={withinBudget === true} />
         <Check label="Treasury can cover it" ok={funded === true} />

@@ -15,7 +15,7 @@ export default function PayrollPage() {
         Each payroll pays up to 16 people in one transaction. Either everyone is paid, or no one is.
       </PageHeader>
       {vault.batchCount === 0 ? (
-        <Empty title="No payrolls yet" action={<ButtonLink href="/app/payroll/new">New payroll</ButtonLink>}>Choose who to pay and enter the amounts. They are encrypted before they leave your browser.</Empty>
+        <Empty art="empty" title="No payrolls yet" action={<ButtonLink href="/app/payroll/new">New payroll</ButtonLink>}>Choose who to pay and enter the amounts. They are encrypted before they leave your browser.</Empty>
       ) : isError ? (
         <Notice tone="flame">BNB testnet did not answer. The list reloads by itself in a few seconds.</Notice>
       ) : isPending ? <Loading rows={5} /> : <BatchList vault={vault.address} batches={batches} />}

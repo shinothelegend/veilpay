@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { decodeEventLog } from "viem";
 import { BudgetDialog } from "@/components/treasury-dialogs";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Light } from "@/components/ui/light";
 import { Empty, Loading, Notice, PageHeader } from "@/components/ui/parts";
 import { useFigures } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
@@ -62,7 +63,7 @@ export default function NewPayrollPage() {
     return (
       <>
         <PageHeader title="New payroll" />
-        <Empty title="Nobody to pay yet" action={vault.role === "owner" && <ButtonLink href="/app/contributors">Add contributors</ButtonLink>}>
+        <Empty art="people" title="Nobody to pay yet" action={vault.role === "owner" && <ButtonLink href="/app/contributors">Add contributors</ButtonLink>}>
           {vault.role === "owner" ? "Add the people you pay first." : "The owner has to add contributors first."}
         </Empty>
       </>
@@ -80,8 +81,8 @@ export default function NewPayrollPage() {
           </Notice>
         </div>
       )}
-      <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <ul className="border-t border-line" aria-label="Contributors">
+      <div className="grid gap-x-5 gap-y-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+        <ul className="rows self-start" aria-label="Contributors">
           {active.map((c) => {
             const value = amounts[c.address] ?? "";
             const bad = value.trim() !== "" && parseMoney(value) === null;
@@ -104,15 +105,16 @@ export default function NewPayrollPage() {
           })}
         </ul>
 
-        <aside className="self-start lg:sticky lg:top-28" aria-label="Summary">
-          <dl className="grid gap-3">
+        <aside className="panel self-start overflow-hidden p-6 lg:sticky lg:top-24" aria-label="Summary">
+          <Light tone={ready ? "volt" : null} className="opacity-40" />
+          <dl className="relative grid gap-4">
             <div className="flex justify-between gap-4"><dt className="text-ash">People</dt><dd className="type-figure">{payees.length} of {MAX_BATCH_SIZE} at most</dd></div>
-            <div><dt className="text-ash">Total</dt><dd className="type-figure mt-1 text-4xl font-semibold break-all">{formatMoney(total)}</dd></div>
+            <div><dt className="text-ash">Total</dt><dd className="type-figure mt-1 text-5xl font-semibold break-all">{formatMoney(total)}</dd></div>
           </dl>
           {tooMany && <p className="mt-4 text-sm text-flame">One payroll holds {MAX_BATCH_SIZE} people. Submit the rest in a second one.</p>}
           {!isSet(vault.treasury) && <p className="mt-4 text-sm text-ash">The treasury is empty, so this payroll will not be approved until the owner adds funds.</p>}
-          <Button type="submit" disabled={!ready || isBusy} className="mt-6 w-full">{encrypting ? "Working" : "Encrypt and submit"}</Button>
-          <div className="mt-5 grid gap-2 text-sm text-ash">
+          <Button type="submit" disabled={!ready || isBusy} className="relative mt-7 min-h-14 w-full text-lg!">{encrypting ? "Working" : "Encrypt and submit"}</Button>
+          <div className="relative mt-5 grid gap-2 text-sm text-[#d3d8db]">
             <p>Submitting does not pay anyone. The contract adds up the encrypted amounts and checks them against the limit. You confirm the payment next.</p>
             {vault.role !== "owner" && <p>The owner of this organization, {shortAddress(vault.owner)}, can read every amount you submit here.</p>}
             {!revealed && <p>You will sign once more to read the result.</p>}
