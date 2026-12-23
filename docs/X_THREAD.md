@@ -1,0 +1,31 @@
+# X thread
+
+Replace the bracketed links before posting.
+
+**1/6**
+On a public blockchain, payday is public.
+
+VEILPAY pays a team on @BNBCHAIN with amounts that stay encrypted, even while the contract adds them up and checks them against a budget. Built with @zama FHE.
+
+Your payroll. Your numbers. Nobody else's.
+[video]
+
+**2/6**
+The part we care about most: the Budget Guard.
+
+Encrypted payroll. Encrypted limit. The contract compares them without decrypting either. Your payroll manager learns yes or no, and never the limit.
+
+**3/6**
+It is enforced, not advisory. The vault holds the funds, and the check runs again inside the payment transaction. Over the limit, every transfer becomes an encrypted zero.
+
+**4/6**
+Each person reads their own payslip with their own wallet. Not their colleagues'. The access list lives on chain, and the app's Privacy Center lets you check it as the public, the owner or a contributor.
+
+**5/6**
+What we do not hide: addresses, timing, headcount, and amounts you convert to or from normal USDC. The threat model is in the repo, including the parts we cannot protect.
+
+**6/6**
+Live on BNB testnet, open source, not audited.
+
+App: [link]
+Code: [link]

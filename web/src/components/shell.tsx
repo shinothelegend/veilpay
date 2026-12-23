@@ -1,0 +1,99 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { useAddressBook } from "@/hooks/use-payroll";
+import { useWorkspace } from "@/hooks/use-workspace";
+import { shortAddress } from "@/lib/format";
+import { AccountButton, WrongChain } from "./connect";
+import { OperationTray } from "./operation-tray";
+import { RevealToggle } from "./reveal-toggle";
+import { Wordmark } from "./ui/seal";
+
+const NAV = [
+  { href: "/app", label: "Overview", short: "Overview", icon: "M2 3h6v7H2zM10 3h6v4h-6zM10 9h6v6h-6zM2 12h6v3H2z" },
+  { href: "/app/payroll", label: "Payroll", short: "Payroll", icon: "M3 1h12v16l-3-2-3 2-3-2-3 2zM6 5h6v1.6H6zM6 9h6v1.6H6z" },
+  { href: "/app/contributors", label: "Contributors", short: "People", icon: "M6.5 9a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM0 16c0-4 3-5.5 6.500-5.500S13 12 13 16zM12.500 9a3 3 0 100-6 5 5 0 010 6zM14.500 16H18c0-3-1.500-4.800-4-5.300 .8 1.300 1 3 .5 5.300z" },
+  { href: "/app/privacy", label: "Privacy Center", short: "Privacy", icon: "M1 3h2.500v12H1zM5 6h2.500v9H5zM9 4h3v11H9zM13.500 8H17v7h-3.500z" },
+  { href: "/app/activity", label: "Activity", short: "Activity", icon: "M1 10h3.500L7 3l4 12 2.500-5H17v-2h-4.700L11 10.500 7 -1 3.300 8H1z" },
+  { href: "/app/settings", label: "Settings", short: "Settings", icon: "M1 4h8v2H1zM13 4h4v2h-4zM10 2.500h2v5h-2zM1 12h3v2H1zM8 12h9v2H8zM5 10.500h2v5H5z" },
+];
+
+export function useVaultName() {
+  const { nameOf } = useAddressBook();
+  return (vault: string) => nameOf(vault) ?? `Organization ${shortAddress(vault)}`;
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const { vault, vaults, select, employers } = useWorkspace();
+  const vaultName = useVaultName();
+  const isActive = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
+
+  return (
+    <div className="lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+      <a href="#main" className="sr-only z-50 bg-volt px-4 py-3 font-semibold text-graphite focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
+
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-4 py-6 lg:flex">
+        <Link href="/" className="inline-flex min-h-11 items-center px-3 text-lg"><Wordmark /></Link>
+        {vault && <WorkspacePicker className="mt-6" vaults={vaults} value={vault.address} onChange={select} nameOf={vaultName} />}
+        <nav aria-label="Workspace" className="mt-6 grid gap-0.5">
+          {NAV.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(item.href) ? "page" : undefined}
+              className="flex min-h-11 items-center gap-3.5 rounded-control px-3 font-medium text-ash transition-colors hover:text-bone aria-[current=page]:bg-volt aria-[current=page]:text-graphite"
+            >
+              <svg viewBox="0 0 18 18" className="size-4.5" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={item.icon} /></svg>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="mt-auto grid gap-3 px-3 text-[0.9375rem]">
+          {employers.length > 0 && <Link href="/pay" className="inline-flex min-h-11 items-center underline decoration-edge underline-offset-4 hover:decoration-volt">Go to my pay</Link>}
+          <p className="text-sm text-ash">BNB Smart Chain testnet. Test tokens only.</p>
+        </div>
+      </aside>
+
+      <div className="min-w-0">
+        <div className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-graphite px-4 py-3 sm:px-8 lg:border-0 lg:px-12 lg:pt-6">
+          <Link href="/" className="inline-flex min-h-11 items-center lg:hidden"><Wordmark /></Link>
+          <span className="hidden lg:block" />
+          <div className="flex items-center gap-2">
+            <RevealToggle />
+            <AccountButton />
+          </div>
+        </div>
+        <main id="main" className="mx-auto max-w-6xl px-4 pt-8 pb-36 sm:px-8 lg:px-12 lg:pt-6 lg:pb-24">
+          {vault && vaults.length > 1 && <WorkspacePicker className="mb-6 lg:hidden" vaults={vaults} value={vault.address} onChange={select} nameOf={vaultName} />}
+          <WrongChain />
+          {children}
+        </main>
+      </div>
+
+      <nav aria-label="Workspace" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-graphite pb-[env(safe-area-inset-bottom)] lg:hidden">
+        {NAV.map((item) => (
+          <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className="flex min-h-16 flex-col items-center justify-center gap-1.5 text-xs font-medium text-ash aria-[current=page]:text-volt">
+            <svg viewBox="0 0 18 18" className="size-4.5" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={item.icon} /></svg>
+            {item.short}
+          </Link>
+        ))}
+      </nav>
+      <OperationTray />
+    </div>
+  );
+}
+
+function WorkspacePicker({ vaults, value, onChange, nameOf, className = "" }: { vaults: readonly `0x${string}`[]; value: `0x${string}`; onChange: (v: `0x${string}`) => void; nameOf: (v: string) => string; className?: string }) {
+  if (vaults.length < 2) return <p className={`truncate px-3 font-semibold ${className}`}>{nameOf(value)}</p>;
+  return (
+    <label className={`block ${className}`}>
+      <span className="sr-only">Organization</span>
+      <select value={value} onChange={(e) => onChange(e.target.value as `0x${string}`)} className="field truncate font-semibold">
+        {vaults.map((v) => <option key={v} value={v}>{nameOf(v)}</option>)}
+      </select>
+    </label>
+  );
+}

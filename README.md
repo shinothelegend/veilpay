@@ -1,0 +1,101 @@
+# VEILPAY
+
+**Your payroll. Your numbers. Nobody else's.**
+
+VEILPAY is confidential payroll on BNB Smart Chain, built with Zama's FHEVM. Salaries, totals and the spending limit are encrypted in the browser and stay encrypted on chain, even while the contract adds them up and checks them against the budget.
+
+![VEILPAY landing page](docs/images/landing.png)
+
+> Testnet software with test tokens that have no value. The contracts have not been audited.
+
+## What it does
+
+- **Budget Guard.** The contract compares an encrypted payroll with an encrypted limit. The payroll manager learns whether it fits, and never the limit. The vault holds the funds and repeats the check inside the payment, so the rule is enforced and not advisory.
+- **Private payslips.** Each contributor reads their own payment with their own wallet. Colleagues and the public cannot.
+- **Separated roles.** The owner sets the limit and controls the treasury. Managers prepare and pay payrolls without seeing either.
+- **Privacy Center.** Look at your organization as the public, the administrator or a contributor. Every row is a live read of the on-chain access list.
+- **No backend.** No server, no database, no analytics.
+
+It hides amounts. It does not hide wallet addresses, timing or headcount. See the [privacy model](docs/PRIVACY.md) and the [threat model](docs/THREAT_MODEL.md).
+
+## Addresses
+
+BNB Smart Chain testnet, chain ID 97.
+
+| Contract | Address |
+|---|---|
+| VEILPAY factory | <!-- factory -->not deployed yet<!-- /factory --> |
+| Vault implementation | <!-- implementation -->not deployed yet<!-- /implementation --> |
+| cUSDC, Zama's ERC-7984 test token | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
+| USDC, its underlying test token | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) |
+| Zama's wrapper registry, which lists the pair | [`0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43`](https://testnet.bscscan.com/address/0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43) |
+
+FHEVM's own addresses come from `ZamaConfig` in `@fhevm/solidity` and the `bscTestnet` preset in `@zama-fhe/sdk`. They are not copied by hand.
+
+## Run the app
+
+You need Node.js 22 or newer and a browser wallet.
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open http://localhost:3210. Every setting is optional and explained in [`web/.env.example`](web/.env.example). To send transactions you need a little test BNB from the [faucet](https://www.bnbchain.org/en/testnet-faucet). The app mints test USDC for you.
+
+**A first payroll.** Create an organization, add funds, set a spending limit, add contributors, then submit a payroll. Read the result and pay. Switch to a contributor's wallet and open `/pay`.
+
+## Work on the contracts
+
+You need [Foundry](https://getfoundry.sh).
+
+```bash
+cd contracts
+npm install
+forge test --no-match-path "test/fork/*"   # 49 tests, offline
+forge test --match-path "test/fork/*"      # against the live token on a fork of BNB testnet
+```
+
+The unit tests cover the guard's arithmetic, including a fuzz test against a plaintext model and an overflow attack. They check who can decrypt what for every encrypted value, and roles, replay, reentrancy, failed transfers and the FHEVM work limits.
+
+### Deploy
+
+```bash
+cd contracts
+cast wallet import veilpay --interactive
+forge script script/Deploy.s.sol --rpc-url bnb_smart_chain_testnet --account veilpay --broadcast
+cd ../web
+node scripts/record-deployment.mjs <factory> <transaction hash>
+```
+
+The script refuses any chain other than BNB testnet, and any token that Zama's registry does not list. The second command checks the deployment on chain before it writes the address into the app.
+
+### End to end, on the live network
+
+```bash
+cd web
+node scripts/e2e.mjs
+```
+
+Runs a full payroll with five wallets through Zama's live relayer, including real decryption and the denials. It reads throwaway keys from `contracts/.env.testnet`, which is never committed, and writes the transaction hashes to `docs/evidence/`.
+
+## Repository
+
+```text
+contracts/src        four contracts
+contracts/test       unit, confidentiality, fuzz and fork tests
+web/src/app          landing page, workspace (/app), contributor dashboard (/pay)
+web/src/hooks        encryption, decryption, transactions, chain state
+web/scripts          end-to-end run, deployment record, ABI sync
+docs                 architecture, privacy model, threat model, demo script
+```
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Privacy model](docs/PRIVACY.md)
+- [Threat model and security considerations](docs/THREAT_MODEL.md)
+- [Three-minute demo](docs/DEMO.md)
+
+## License
+
+[MIT](LICENSE)
