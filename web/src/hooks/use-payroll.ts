@@ -2,11 +2,11 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { createPublicClient, decodeEventLog, http, type Address, type Hash } from "viem";
+import { createPublicClient, decodeEventLog, http, isAddressEqual, numberToHex, type Address, type Hash, type Hex, type Log } from "viem";
 import { bscTestnet } from "viem/chains";
 import { useReadContract, useReadContracts } from "wagmi";
 import { vaultAbi } from "@/lib/abi";
-import { CHAIN_ID, LOGS_RPC_URL } from "@/lib/config";
+import { CHAIN_ID, LOGS_RPC_URL, RPC_URL } from "@/lib/config";
 import { useStored } from "@/lib/storage";
 import type { Handle } from "./use-workspace";
 
@@ -117,7 +117,22 @@ export function usePayslips(employers: readonly Address[], contributor: Address 
   return { payslips, refetch, isLoading: enabled && (paid.isPending || (refs.length > 0 && details.isPending)), error: paid.error ?? details.error };
 }
 
+const receiptsClient = createPublicClient({ chain: bscTestnet, transport: http(RPC_URL) });
 const logsClient = createPublicClient({ chain: bscTestnet, transport: http(LOGS_RPC_URL) });
+
+/**
+ * What a vault logged in one block. Public log servers forget a testnet block within hours, so the block's receipts
+ * are read first, which BNB's own node keeps for weeks. The log server is only asked if that fails.
+ */
+async function logsIn(block: number, address: Address): Promise<Pick<Log, "data" | "topics" | "transactionHash">[]> {
+  try {
+    const receipts = await receiptsClient.request<{ Method: "eth_getBlockReceipts"; Parameters: [Hex]; ReturnType: { logs: Log[] }[] | null }>({ method: "eth_getBlockReceipts", params: [numberToHex(block)] });
+    if (!receipts?.length) throw new Error("This node does not have the block's receipts.");
+    return receipts.flatMap((receipt) => receipt.logs).filter((log) => isAddressEqual(log.address, address));
+  } catch {
+    return logsClient.getLogs({ address, fromBlock: BigInt(block), toBlock: BigInt(block) });
+  }
+}
 
 /**
  * Finds the transactions behind a payroll.
@@ -131,7 +146,7 @@ export function useBatchTransactions(vault: Address | undefined, batch: Batch | 
     queryFn: async () => {
       const find = async (block: number, names: string[]): Promise<Hash | null> => {
         if (!block) return null;
-        const logs = await logsClient.getLogs({ address: vault!, fromBlock: BigInt(block), toBlock: BigInt(block) });
+        const logs = await logsIn(block, vault!);
         for (const log of logs) {
           try {
             const event = decodeEventLog({ abi: vaultAbi, data: log.data, topics: log.topics });
