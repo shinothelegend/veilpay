@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import type { Address } from "viem";
 import { useBalance, useReadContract } from "wagmi";
 import { usePendingUnshield, useResumeUnshield, useUnshield } from "@zama-fhe/react-sdk";
+import { UnshieldAlreadyFinalizedError } from "@zama-fhe/sdk";
 import { AccountButton, ConnectScreen, WrongChain } from "@/components/connect";
 import { OperationTray } from "@/components/operation-tray";
 import { RevealToggle } from "@/components/reveal-toggle";
@@ -104,6 +105,14 @@ function Payslip({ vault, batch, payment }: { vault: Address; batch: Batch; paym
   );
 }
 
+/**
+ * Anyone may send the last step of a conversion, so someone else can be first. Ours then reverts.
+ * The SDK raises this error only after the chain says the USDC was delivered, so it is a success.
+ */
+function acceptFinished(error: unknown) {
+  if (!(error instanceof UnshieldAlreadyFinalizedError)) throw error;
+}
+
 function PendingUnshield() {
   const { run, isBusy } = useOperations();
   const { data: hash } = usePendingUnshield(CUSDC);
@@ -112,7 +121,7 @@ function PendingUnshield() {
   return (
     <div className="mt-8">
       <Notice tone="volt" action={<Button onClick={() => void run("Finish converting to USDC", async ({ report }) => {
-        await resume({ unwrapTxHash: hash, onFinalizing: () => report("signing", "Fetching the decryption proof, then confirm in your wallet"), onFinalizeSubmitted: (tx) => report("confirming", "USDC released", { label: "Release USDC", hash: tx }) });
+        await resume({ unwrapTxHash: hash, onFinalizing: () => report("signing", "Fetching the decryption proof, then confirm in your wallet"), onFinalizeSubmitted: (tx) => report("confirming", "USDC released", { label: "Release USDC", hash: tx }) }).catch(acceptFinished);
       })}>Finish</Button>}>
         A conversion to USDC was started but not finished. Your funds are waiting.
       </Notice>
@@ -144,7 +153,7 @@ function UnshieldDialog({ open, onClose, account, balanceHandle }: { open: boole
         onUnwrapSubmitted: (hash) => report("confirming", "Waiting for the public decryption", { label: "Burn cUSDC", hash }),
         onFinalizing: () => report("signing", "Fetching the decryption proof, then confirm in your wallet"),
         onFinalizeSubmitted: (hash) => report("confirming", "USDC released", { label: "Release USDC", hash }),
-      });
+      }).catch(acceptFinished);
     });
   };
 
