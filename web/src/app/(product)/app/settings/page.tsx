@@ -92,7 +92,7 @@ function Managers({ isOwner }: { isOwner: boolean }) {
   const vault = useVault();
   const { run, isBusy } = useOperations();
   const { nameOf, setName } = useAddressBook();
-  const { data: managers, isPending } = useReadContract({ address: vault.address, abi: vaultAbi, chainId: CHAIN_ID, functionName: "managers" });
+  const { data: managers, isPending, isError } = useReadContract({ address: vault.address, abi: vaultAbi, chainId: CHAIN_ID, functionName: "managers" });
   const [value, setValue] = useState("");
   const [removing, setRemoving] = useState<`0x${string}` | null>(null);
   const address = parseAddress(value);
@@ -114,7 +114,7 @@ function Managers({ isOwner }: { isOwner: boolean }) {
 
   return (
     <Section title="Payroll managers" text="Managers prepare and pay payrolls. They learn whether a payroll fits the budget. They cannot read the limit, the spending or the treasury.">
-      {isPending ? <Loading rows={2} /> : (
+      {isPending ? <Loading rows={2} /> : isError && !managers ? <Notice tone="flame">BNB testnet did not answer, so the managers are not listed. Reload the page to try again.</Notice> : (
         <ul className="rows">
           <li className="flex min-h-14 items-center justify-between gap-4 border-b border-line py-2"><span>{nameOf(vault.owner) ?? "Owner"} <AddressLink address={vault.owner} className="ml-2 text-ash" /></span><span className="text-sm text-ash">Owner</span></li>
           {managers?.map((m) => (

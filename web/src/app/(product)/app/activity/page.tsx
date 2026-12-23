@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ExternalLink } from "@/components/ui/button";
-import { AddressLink, Empty, Loading, PageHeader } from "@/components/ui/parts";
+import { AddressLink, Empty, Loading, Notice, PageHeader } from "@/components/ui/parts";
 import { logKey, type LoggedTransaction } from "@/hooks/use-operations";
 import { useBatches, useBatchTransactions, type Batch } from "@/hooks/use-payroll";
 import { useVault, useWorkspace } from "@/hooks/use-workspace";
@@ -15,7 +15,7 @@ const NONE: LoggedTransaction[] = [];
 export default function ActivityPage() {
   const vault = useVault();
   const { account } = useWorkspace();
-  const { batches, isPending } = useBatches(vault.address, vault.batchCount, 20);
+  const { batches, isPending, isError } = useBatches(vault.address, vault.batchCount, 20);
   const [log] = useStored<LoggedTransaction[]>(logKey(account), NONE);
   const mine = log.filter((tx) => !tx.vault || tx.vault === vault.address);
 
@@ -26,6 +26,7 @@ export default function ActivityPage() {
       <section aria-labelledby="payroll-history">
         <h2 id="payroll-history" className="type-title mb-4 text-2xl">Payroll history</h2>
         {vault.batchCount === 0 ? <Empty title="Nothing yet">Every payroll you submit, pay or cancel is listed here, read from BNB testnet.</Empty>
+          : isError && batches.length === 0 ? <Notice tone="flame">BNB testnet did not answer. The list reloads by itself in a few seconds.</Notice>
           : isPending ? <Loading /> : <ul className="rows">{batches.map((b) => <PayrollRow key={b.id} batch={b} />)}</ul>}
         {vault.batchCount > 20 && <p className="mt-4 text-sm text-ash">Showing the last 20 of {vault.batchCount}.</p>}
         <p className="mt-4 text-sm text-ash">Contract: <AddressLink address={vault.address} /></p>
@@ -68,7 +69,7 @@ function PayrollRow({ batch }: { batch: Batch }) {
       </div>
       <ul className="grid gap-2.5 pointer-coarse:gap-5">
         {events.map((e) => (
-          <li key={e.label} className="grid grid-cols-[6rem_minmax(0,1fr)_auto] items-baseline gap-4 text-[0.9375rem]">
+          <li key={e.label} className="grid grid-cols-[5rem_minmax(0,1fr)_auto] items-baseline gap-2 text-sm sm:grid-cols-[6rem_minmax(0,1fr)_auto] sm:gap-4 sm:text-[0.9375rem]">
             <span className="font-medium">{e.label}</span>
             <span className="text-ash">{formatTime(e.at)}</span>
             {e.hash ? <ExternalLink href={txUrl(e.hash)} className="type-narrow">{shortAddress(e.hash)}</ExternalLink> : <span className="text-ash">{isPending ? "Finding" : "Not found"}</span>}
