@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { Digits } from "../ui/digits";
 import { Light } from "../ui/light";
 import { Seal } from "../ui/seal";
 import { EXAMPLE, money } from "./example";
@@ -29,7 +30,7 @@ export function Journey() {
 
   const step = STEPS[active]!;
   return (
-    <section id="how" className="mx-auto w-full max-w-[88rem] px-4 pt-24 sm:px-8 sm:pt-36">
+    <section id="how" className="mx-auto w-full max-w-[88rem] px-4 py-24 sm:px-8 sm:py-36">
       <h2 className="type-wide text-[clamp(2.25rem,5.2vw,4.75rem)]">Follow one salary.</h2>
       <p className="mt-6 max-w-2xl text-lg text-ash">Fully homomorphic encryption lets a computer do arithmetic on numbers it cannot read. Zama brings it to BNB Chain.</p>
       <div className="mt-12 grid gap-x-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
@@ -40,7 +41,7 @@ export function Journey() {
             <div aria-live="off" className="relative flex h-[1.3em] items-center text-[clamp(2.75rem,8vw,7rem)]">
               <AnimatePresence mode="popLayout" initial={false}>
                 {step.open
-                  ? <motion.span key="open" className="type-wide tabular-nums" initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }} animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }} exit={{ opacity: 0, scaleX: 0.8 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}>{money(EXAMPLE[0]!.amount)}</motion.span>
+                  ? <motion.span key="open" className="type-wide type-figure" exit={{ opacity: 0, transition: { duration: 0.14 } }}><Digits text={money(EXAMPLE[0]!.amount)} /></motion.span>
                   : <motion.span key="sealed" className="text-ice" initial={{ opacity: 0, scaleY: 0.1 }} animate={{ opacity: 1, scaleY: 1 }} exit={{ opacity: 0, scaleY: 0.1 }} transition={{ type: "spring", stiffness: 210, damping: 21 }}><Seal handle={EXAMPLE[0]!.handle} bars={21} working={active === 3} /></motion.span>}
               </AnimatePresence>
             </div>

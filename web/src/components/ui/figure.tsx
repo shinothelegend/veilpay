@@ -5,6 +5,7 @@ import type { Address } from "viem";
 import { useFigure, type Figure as FigureData } from "@/hooks/use-figures";
 import type { Handle } from "@/hooks/use-workspace";
 import { formatMoney } from "@/lib/format";
+import { Digits } from "./digits";
 import { Seal } from "./seal";
 
 /** An encrypted amount: its seal, or the figure if this wallet may read it and asked to. */
@@ -29,11 +30,12 @@ export function FigureView({ figure, handle, className = "", emptyLabel = "0.00"
     <span className={`type-figure relative inline-flex min-h-[1.2em] items-center ${className}`}>
       <AnimatePresence mode="popLayout" initial={false}>
         {isOpen ? (
-          <motion.span key="open" initial={{ opacity: 0, clipPath: "inset(0 100% 0 0)" }} animate={{ opacity: 1, clipPath: "inset(0 0% 0 0)" }} exit={{ opacity: 0 }}>
-            {formatMoney(figure.value as bigint)}
-          </motion.span>
+          <Digits key="open" text={formatMoney(figure.value as bigint)} />
         ) : (
-          <motion.span key="sealed" exit={{ opacity: 0, scaleY: 0 }} className={figure.state === "denied" ? "text-edge" : "text-ice"} title={label}>
+          <motion.span
+            key="sealed" title={label} className={`inline-block ${figure.state === "denied" ? "text-edge" : "text-ice"}`}
+            initial={{ opacity: 0, scaleY: 0.2 }} animate={{ opacity: 1, scaleY: 1 }} exit={{ opacity: 0, scaleY: 0.2, transition: { duration: 0.16 } }}
+          >
             <Seal handle={handle} bars={bars} working={figure.state === "opening"} />
             <span className="sr-only">{label}</span>
           </motion.span>

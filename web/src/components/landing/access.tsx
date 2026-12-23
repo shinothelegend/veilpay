@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { Art } from "../ui/art";
+import { Digits } from "../ui/digits";
 import { Seal } from "../ui/seal";
 import { EXAMPLE, money } from "./example";
 
@@ -61,8 +62,8 @@ export function Access({ headline, wrap, children }: { headline: string; wrap: s
                 <dd className="flex h-10 items-center text-2xl">
                   <AnimatePresence mode="popLayout" initial={false}>
                     {open
-                      ? <motion.span key="open" className="type-figure font-semibold" initial={{ opacity: 0, clipPath: "inset(0 0 0 100%)" }} animate={{ opacity: 1, clipPath: "inset(0 0 0 0%)" }} exit={{ opacity: 0 }} transition={{ duration: 0.34, delay: i * 0.035 }}>{row.value}</motion.span>
-                      : <motion.span key="sealed" className="text-[#3f7fa3]" initial={{ opacity: 0, scaleY: 0.1 }} animate={{ opacity: 1, scaleY: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, delay: i * 0.035 }}><Seal handle={EXAMPLE[i % 4]!.handle} bars={14} /><span className="sr-only">Encrypted, cannot read</span></motion.span>}
+                      ? <motion.span key="open" className="type-figure font-semibold" exit={{ opacity: 0, transition: { duration: 0.14 } }}><Digits text={row.value} /></motion.span>
+                      : <motion.span key="sealed" className="text-[#3f7fa3]" initial={{ opacity: 0, scaleY: 0.1 }} animate={{ opacity: 1, scaleY: 1 }} exit={{ opacity: 0, scaleY: 0.2, transition: { duration: 0.12 } }} transition={{ duration: 0.3, delay: i * 0.035 }}><Seal handle={EXAMPLE[i % 4]!.handle} bars={14} /><span className="sr-only">Encrypted, cannot read</span></motion.span>}
                   </AnimatePresence>
                 </dd>
               </div>

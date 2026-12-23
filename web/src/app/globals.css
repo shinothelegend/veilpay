@@ -53,7 +53,7 @@
 /* The width axis carries the brand: sealed things are narrow, opened things are wide. */
 @utility type-wide { font-stretch: 122%; letter-spacing: -0.035em; font-weight: 640; line-height: 0.96; }
 @utility type-title { font-stretch: 112%; letter-spacing: -0.022em; font-weight: 620; line-height: 1.1; }
-@utility type-figure { font-stretch: 112%; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+@utility type-figure { font-kerning: none; font-stretch: 112%; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
 @utility type-narrow { font-stretch: 84%; font-variant-numeric: tabular-nums; }
 
 @utility field {
