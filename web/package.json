@@ -8,6 +8,7 @@
     "dev": "next dev -p 3210",
     "build": "next build",
     "start": "next start -p 3210",
+    "test": "node --import ./test/resolve.mjs --test \"test/*.test.ts\"",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
   },
