@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import type { Address } from "viem";
-import { useReadContract } from "wagmi";
+import { useBalance, useReadContract } from "wagmi";
 import { usePendingUnshield, useResumeUnshield, useUnshield } from "@zama-fhe/react-sdk";
 import { AccountButton, ConnectScreen, WrongChain } from "@/components/connect";
 import { OperationTray } from "@/components/operation-tray";
@@ -18,7 +18,7 @@ import { useFigure, useFigures } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
 import { useBatchTransactions, usePayslips, type Batch, type Payment } from "@/hooks/use-payroll";
 import { isSet, useWorkspace } from "@/hooks/use-workspace";
-import { CHAIN_ID, CUSDC, cusdcAbi, FACTORY, txUrl, USDC } from "@/lib/config";
+import { CHAIN_ID, CUSDC, cusdcAbi, FACTORY, FAUCET, txUrl, USDC } from "@/lib/config";
 import { formatMoney, formatTime, parseMoney } from "@/lib/format";
 
 export default function PayPage() {
@@ -116,6 +116,9 @@ function UnshieldDialog({ open, onClose, account, balanceHandle }: { open: boole
   const { mutateAsync: unshield } = useUnshield(CUSDC);
   const balance = useFigure(balanceHandle, CUSDC);
   const [value, setValue] = useState("");
+  // People paid only in cUSDC often have no BNB, and both transactions need a fee.
+  const gas = useBalance({ address: account, chainId: CHAIN_ID, query: { enabled: open, refetchInterval: open && 5_000 } });
+  const noGas = gas.data?.value === 0n;
   const amount = parseMoney(value);
   const known = typeof balance.value === "bigint" ? balance.value : null;
   const error = value && !amount ? "Enter a positive amount with up to 6 decimals." : amount && known !== null && amount > known ? "This is more than you hold." : null;
@@ -144,7 +147,8 @@ function UnshieldDialog({ open, onClose, account, balanceHandle }: { open: boole
           <input id="unshield" className="field type-figure min-h-14 text-xl" inputMode="decimal" autoComplete="off" placeholder="0.00" value={value} onChange={(e) => setValue(e.target.value)} aria-invalid={Boolean(error)} aria-describedby="unshield-note" />
         </Field>
         <p className="text-sm text-ash">Two transactions, with a short wait for Zama&apos;s network in between. You receive <AddressLink address={USDC} /> test USDC, which has no real value.</p>
-        <Button type="submit" disabled={!amount || Boolean(error) || isBusy} className="justify-self-start">Convert to USDC</Button>
+        {noGas && <Notice>This wallet has no test BNB, which pays the network fee. <ExternalLink href={FAUCET}>Get test BNB</ExternalLink></Notice>}
+        <Button type="submit" disabled={!amount || Boolean(error) || isBusy || noGas} className="justify-self-start">Convert to USDC</Button>
       </form>
     </Dialog>
   );
