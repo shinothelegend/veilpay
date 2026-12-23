@@ -65,7 +65,7 @@ function check(label, actual, expected) {
 }
 async function send(who, label, address, abi, functionName, args) {
   const { request } = await pub.simulateContract({ account: who.account, address, abi, functionName, args });
-  const hash = await who.wallet.writeContract(request);
+  const hash = await who.wallet.writeContract({ ...request, abi }); // the full ABI, so that a late revert has a name
   const receipt = await pub.waitForTransactionReceipt({ hash });
   if (receipt.status !== "success") throw new Error(`${label} reverted: ${hash}`);
   evidence.transactions.push({ label, from: who.name, hash, gasUsed: receipt.gasUsed.toString() });
@@ -86,7 +86,12 @@ async function decrypt(who, handles, contractAddress) {
 }
 async function denied(who, handle, contractAddress) {
   try { await who.sdk.decryption.decryptValues([{ encryptedValue: handle, contractAddress }]); return "DECRYPTED"; }
-  catch (e) { return `${e.name}` === "TypeError" ? `unexpected ${e.message}` : (evidence.denials ??= []).push({ who: who.name, error: e.name, message: String(e.message).slice(0, 160) }) && "denied"; }
+  catch (e) {
+    // Only the access list's own refusal counts. A network fault or a missing value is not a denial.
+    if (e.name !== "NotEntitledError") return `${e.name}: ${e.message}`.slice(0, 200);
+    (evidence.denials ??= []).push({ who: who.name, error: e.name, message: String(e.message) });
+    return "denied";
+  }
 }
 
 async function main() {
@@ -97,6 +102,13 @@ async function main() {
     const hash = await owner.wallet.sendTransaction({ to: manager.address, value: parseEther("0.002") });
     await pub.waitForTransactionReceipt({ hash });
   }
+
+  // The test wallets are reused between runs, so Alice may already hold cUSDC.
+  const aliceBalance = async () => {
+    const handle = await read(CUSDC, erc7984, "confidentialBalanceOf", [alice.address]);
+    return /^0x0*$/.test(handle) ? 0n : (await decrypt(alice, [handle], CUSDC))[0];
+  };
+  const aliceBefore = REHEARSE ? 0n : await aliceBalance();
 
   const created = await send(owner, "Create organization", FACTORY, factoryAbi, "createOrganization", []);
   const vault = created.logs.map((l) => { try { return decodeEventLog({ abi: factoryAbi, ...l }); } catch { return null; } })
@@ -133,17 +145,17 @@ async function main() {
 
   if (!REHEARSE) {
     const pay = (id, who) => read(vault, vaultAbi, "getPayment", [id, who.address]);
-    const [a0, a1, b1, limitH, spentH, treasuryH, aliceBal] = await Promise.all([
+    const [a0, a1, b1, limitH, spentH, treasuryH] = await Promise.all([
       pay(0n, alice), pay(1n, alice), pay(1n, bob), read(vault, vaultAbi, "encryptedLimit"), read(vault, vaultAbi, "encryptedSpent"),
-      read(vault, vaultAbi, "encryptedTreasury"), read(CUSDC, erc7984, "confidentialBalanceOf", [alice.address]),
+      read(vault, vaultAbi, "encryptedTreasury"),
     ]);
     const [av, bv, bal, ov] = await Promise.all([
-      decrypt(alice, [a0.paid, a1.paid], vault), decrypt(bob, [b1.paid], vault), decrypt(alice, [aliceBal], CUSDC), decrypt(owner, [limitH, spentH, treasuryH], vault),
+      decrypt(alice, [a0.paid, a1.paid], vault), decrypt(bob, [b1.paid], vault), aliceBalance(), decrypt(owner, [limitH, spentH, treasuryH], vault),
     ]);
     check("Alice received nothing from the rejected batch", av[0], 0n);
     check("Alice reads her own payment", av[1], 4_200n * USD);
     check("Bob reads his own payment", bv[0], 3_100n * USD);
-    check("Alice reads her token balance", bal[0], 4_200n * USD);
+    check("Alice's token balance grew by exactly her payment", bal - aliceBefore, 4_200n * USD);
     check("Owner reads the limit", ov[0], 10_000n * USD);
     check("Owner reads spending of approved batches only", ov[1], 7_300n * USD);
     check("Owner reads the treasury", ov[2], 42_700n * USD);

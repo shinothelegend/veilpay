@@ -1,0 +1,230 @@
+{
+  "startedAt": "2026-12-23T10:54:18.312Z",
+  "network": "BNB Smart Chain Testnet (97)",
+  "factory": "0xb29E601D2219a055450E80a67D7148c8bCF76BFd",
+  "transactions": [
+    {
+      "label": "Create organization",
+      "from": "OWNER",
+      "hash": "0x59fe50146ca6757cafeeb08004a49f326343f1aeb29a8b2b99c4341d1cca6d29",
+      "gasUsed": "325980"
+    },
+    {
+      "label": "Add manager",
+      "from": "OWNER",
+      "hash": "0x1caf0bd4ec59f8620d61ac2af89adc9e8690cc12b757d4d38097a33fc25759f9",
+      "gasUsed": "152765"
+    },
+    {
+      "label": "Add contributors",
+      "from": "OWNER",
+      "hash": "0x1874b3623daf493b908126bbf3eb983a21c218621204107e8e92d2291377989e",
+      "gasUsed": "253618"
+    },
+    {
+      "label": "Mint test USDC",
+      "from": "OWNER",
+      "hash": "0xca9a7d7ceb58a22c5d0f845673c6766204e683475943f0a6da127e742c518931",
+      "gasUsed": "52587"
+    },
+    {
+      "label": "Approve wrapper",
+      "from": "OWNER",
+      "hash": "0x5f71214d30398594b4ed838d1610c733f47b9fa360526720ab8628a852642465",
+      "gasUsed": "46904"
+    },
+    {
+      "label": "Shield USDC to cUSDC",
+      "from": "OWNER",
+      "hash": "0x7dba6396044bb1c6f58d90358137336fb29076daf009a8eaf4c8fa74f3773c86",
+      "gasUsed": "349572"
+    },
+    {
+      "label": "Let the vault pull for one hour",
+      "from": "OWNER",
+      "hash": "0x407c340f1d194b5e6ba081c1ede1e39e22c8e3b4b07a375ecce7000585adecd7",
+      "gasUsed": "51210"
+    },
+    {
+      "label": "Fund treasury (encrypted)",
+      "from": "OWNER",
+      "hash": "0xd7474b136760b0f5a074cd6ef027f0284c925ce8e30f85493a34becaa3f9b8a1",
+      "gasUsed": "639380"
+    },
+    {
+      "label": "Set budget (encrypted)",
+      "from": "OWNER",
+      "hash": "0xcffb2bb3c0cbfc5e5d1b5d868b7c30c0931046fda19367c8a11512c194978cca",
+      "gasUsed": "422193"
+    },
+    {
+      "label": "Submit batch 0, over budget",
+      "from": "MANAGER",
+      "hash": "0x752b7cd1f5c1f4dd36b659ccaaf4583124716c57a081327915f79c2c19a6c5e3",
+      "gasUsed": "1287208"
+    },
+    {
+      "label": "Submit batch 1, within budget",
+      "from": "MANAGER",
+      "hash": "0x89dd91d6da5a210dfbd92104677f868f74a5e2856279545629d2555826a1b703",
+      "gasUsed": "1270168"
+    },
+    {
+      "label": "Execute batch 0 anyway",
+      "from": "MANAGER",
+      "hash": "0x8346da41f99cd2eb3336a0a5266ed6281a503d3f14d6aa88011bddd705e4b5d5",
+      "gasUsed": "1526783"
+    },
+    {
+      "label": "Execute batch 1",
+      "from": "MANAGER",
+      "hash": "0x27a27a8881b3bd8f7160dc1fc102b65de8f48ce43a1190419c6fcc3bf38b4f2f",
+      "gasUsed": "1532395"
+    }
+  ],
+  "checks": [
+    {
+      "label": "Batch 0 is over budget",
+      "ok": true,
+      "expected": "false",
+      "actual": "false"
+    },
+    {
+      "label": "Batch 0 is funded",
+      "ok": true,
+      "expected": "true",
+      "actual": "true"
+    },
+    {
+      "label": "Batch 0 is rejected",
+      "ok": true,
+      "expected": "false",
+      "actual": "false"
+    },
+    {
+      "label": "Batch 1 is approved",
+      "ok": true,
+      "expected": "true",
+      "actual": "true"
+    },
+    {
+      "label": "Batch 0 total",
+      "ok": true,
+      "expected": "11000000000",
+      "actual": "11000000000"
+    },
+    {
+      "label": "Batch 1 total",
+      "ok": true,
+      "expected": "7300000000",
+      "actual": "7300000000"
+    },
+    {
+      "label": "Replay is refused",
+      "ok": true,
+      "expected": "reverted",
+      "actual": "reverted"
+    },
+    {
+      "label": "Alice received nothing from the rejected batch",
+      "ok": true,
+      "expected": "0",
+      "actual": "0"
+    },
+    {
+      "label": "Alice reads her own payment",
+      "ok": true,
+      "expected": "4200000000",
+      "actual": "4200000000"
+    },
+    {
+      "label": "Bob reads his own payment",
+      "ok": true,
+      "expected": "3100000000",
+      "actual": "3100000000"
+    },
+    {
+      "label": "Alice's token balance grew by exactly her payment",
+      "ok": true,
+      "expected": "4200000000",
+      "actual": "4200000000"
+    },
+    {
+      "label": "Owner reads the limit",
+      "ok": true,
+      "expected": "10000000000",
+      "actual": "10000000000"
+    },
+    {
+      "label": "Owner reads spending of approved batches only",
+      "ok": true,
+      "expected": "7300000000",
+      "actual": "7300000000"
+    },
+    {
+      "label": "Owner reads the treasury",
+      "ok": true,
+      "expected": "42700000000",
+      "actual": "42700000000"
+    },
+    {
+      "label": "Alice cannot read Bob's payment",
+      "ok": true,
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "label": "Bob cannot read Alice's payment",
+      "ok": true,
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "label": "Outsider cannot read Alice's payment",
+      "ok": true,
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "label": "Manager cannot read the limit",
+      "ok": true,
+      "expected": "denied",
+      "actual": "denied"
+    },
+    {
+      "label": "Manager cannot read the treasury",
+      "ok": true,
+      "expected": "denied",
+      "actual": "denied"
+    }
+  ],
+  "vault": "0xF0752Bf31923B721DA2e8a22F70B72fE15d7Fc3a",
+  "denials": [
+    {
+      "who": "ALICE",
+      "error": "NotEntitledError",
+      "message": "Account 0x68ae3817F55bF1CA7E68F15a88AFbaB2d2D40b77 is not entitled to decrypt encrypted value 0x655ea52e62cf0f2e340e1a96024bc3677c516717cfff00000000000000610500 on contract 0xF0752Bf31923B721DA2e8a22F70B72fE15d7Fc3a. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "BOB",
+      "error": "NotEntitledError",
+      "message": "Account 0xF96C2AF25989aDB36d0A8E8D0505A1D502342A27 is not entitled to decrypt encrypted value 0xfa20221f0fe24ceae2358e1456f370f9c6246716c5ff00000000000000610500 on contract 0xF0752Bf31923B721DA2e8a22F70B72fE15d7Fc3a. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "OUTSIDER",
+      "error": "NotEntitledError",
+      "message": "Account 0x4a1c789975060a819DB3b73d28438728AEBd23b0 is not entitled to decrypt encrypted value 0xfa20221f0fe24ceae2358e1456f370f9c6246716c5ff00000000000000610500 on contract 0xF0752Bf31923B721DA2e8a22F70B72fE15d7Fc3a. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "MANAGER",
+      "error": "NotEntitledError",
+      "message": "Account 0xd9fe8547E296Ead71F2C2faf18B843cE56af07a0 is not entitled to decrypt encrypted value 0xd50cd8959a088094b90b01bb5f006cc32f68689df80000000000000000610500 on contract 0xF0752Bf31923B721DA2e8a22F70B72fE15d7Fc3a. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "MANAGER",
+      "error": "NotEntitledError",
+      "message": "Account 0xd9fe8547E296Ead71F2C2faf18B843cE56af07a0 is not entitled to decrypt encrypted value 0x849627bc9f7bc39f3e0813ef7b5a2fabfb42604c64ff00000000000000610500 on contract 0xF0752Bf31923B721DA2e8a22F70B72fE15d7Fc3a. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    }
+  ],
+  "finishedAt": "2026-12-23T10:56:02.391Z"
+}
