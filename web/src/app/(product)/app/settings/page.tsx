@@ -15,7 +15,8 @@ import { useVault, useWorkspace } from "@/hooks/use-workspace";
 import { vaultAbi } from "@/lib/abi";
 import { ACL, CHAIN_ID, CUSDC, FACTORY, REPO, USDC } from "@/lib/config";
 import { explainError } from "@/lib/errors";
-import { parseAddress, shortAddress } from "@/lib/format";
+import { BAD_ADDRESS, parseAddress, plural, shortAddress } from "@/lib/format";
+import { saveFile } from "@/lib/import";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 
@@ -96,7 +97,7 @@ function Managers({ isOwner }: { isOwner: boolean }) {
   const [value, setValue] = useState("");
   const [removing, setRemoving] = useState<`0x${string}` | null>(null);
   const address = parseAddress(value);
-  const error = !value.trim() ? null : !address ? "This is not a wallet address." : address === vault.owner ? "The owner can already do everything a manager can." : managers?.includes(address) ? "Already a manager." : null;
+  const error = !value.trim() ? null : !address ? BAD_ADDRESS : address === vault.owner ? "The owner can already do everything a manager can." : managers?.includes(address) ? "Already a manager." : null;
 
   const set = (who: `0x${string}`, enabled: boolean) => {
     const title = enabled ? "Add payroll manager" : "Remove payroll manager";
@@ -169,10 +170,7 @@ function Names() {
   const [message, setMessage] = useState<string | null>(null);
 
   const download = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(names, null, 2)], { type: "application/json" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: "veilpay-names.json" });
-    a.click();
-    URL.revokeObjectURL(url);
+    saveFile("veilpay-names.json", "application/json", JSON.stringify(names, null, 2));
   };
   const load = async (file: File | undefined) => {
     if (!file) return;
@@ -181,7 +179,7 @@ function Names() {
       const entries = Object.entries(data as object).filter((e): e is [string, string] => parseAddress(e[0]) !== null && typeof e[1] === "string").map(([a, n]) => [a, n.slice(0, 60)] as [string, string]);
       if (entries.length === 0) throw new Error();
       setMany(entries);
-      setMessage(`${entries.length} names loaded.`);
+      setMessage(`${plural(entries.length, "name")} loaded.`);
     } catch {
       setMessage("This file holds no VEILPAY names. Choose a file saved from this page.");
     }
@@ -203,7 +201,7 @@ function Ownership() {
   const { run, isBusy } = useOperations();
   const [value, setValue] = useState("");
   const address = parseAddress(value);
-  const error = !value.trim() ? null : !address ? "This is not a wallet address." : address === vault.owner ? "This wallet is already the owner." : null;
+  const error = !value.trim() ? null : !address ? BAD_ADDRESS : address === vault.owner ? "This wallet is already the owner." : null;
   const offer = (to: `0x${string}`, title: string) =>
     void run(title, ({ send }) => send(title, { address: vault.address, abi: vaultAbi, functionName: "transferOwnership", args: [to] }), { vault: vault.address });
 
