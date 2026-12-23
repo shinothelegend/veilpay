@@ -3,17 +3,20 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { decodeEventLog } from "viem";
+import { useConfig } from "wagmi";
+import { readContract } from "wagmi/actions";
 import { BudgetDialog } from "@/components/treasury-dialogs";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Light } from "@/components/ui/light";
 import { Dialog } from "@/components/ui/dialog";
 import { Empty, Field, Loading, Notice, PageHeader } from "@/components/ui/parts";
-import { useFigure, useFigures } from "@/hooks/use-figures";
+import { useFigure, useFigures, useReadAmounts } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
-import { useAddressBook, useRoster } from "@/hooks/use-payroll";
-import { isSet, useVault } from "@/hooks/use-workspace";
+import { useAddressBook, useBatches, useRoster } from "@/hooks/use-payroll";
+import { isSet, useVault, useWorkspace } from "@/hooks/use-workspace";
 import { vaultAbi } from "@/lib/abi";
-import { MAX_BATCH_SIZE } from "@/lib/config";
+import { CHAIN_ID, MAX_BATCH_SIZE } from "@/lib/config";
+import { explainError } from "@/lib/errors";
 import { formatMoney, parseMoney, plural, shortAddress } from "@/lib/format";
 import { readAmounts } from "@/lib/import";
 
@@ -113,6 +116,7 @@ export default function NewPayrollPage() {
       <div className="grid gap-x-5 gap-y-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="min-w-0">
         <div className="mb-4 flex flex-wrap gap-3">
+          <RepeatButton disabled={isBusy} onFill={(read, text) => { setAmounts(read); setNote({ text }); }} onProblem={(text) => setNote({ text, bad: true })} />
           <Button variant="secondary" disabled={isBusy} onClick={() => setPasting(true)}>Paste a list</Button>
         </div>
         {note && (
@@ -188,4 +192,40 @@ function usePreview(total: bigint): { passes: boolean | null; text: string | nul
   if (total > left) return { passes: false, text: `Over the limit by ${formatMoney(total - left)}. It would not be approved.` };
   if (funds !== null && total > funds) return { passes: false, text: `The treasury is short by ${formatMoney(total - funds)}. It would not be approved.` };
   return { passes: true, text: `Fits. ${formatMoney(left - total)} of the limit would be left.` };
+}
+
+/** Fills in the amounts of the last payroll this wallet can read, decrypted from the chain. Nothing was saved here. */
+function RepeatButton({ disabled, onFill, onProblem }: { disabled: boolean; onFill: (amounts: Record<string, string>, text: string) => void; onProblem: (text: string) => void }) {
+  const vault = useVault();
+  const { account } = useWorkspace();
+  const config = useConfig();
+  const { batches } = useBatches(vault.address, vault.batchCount, 10);
+  const { contributors } = useRoster(vault.address);
+  const { covers, unlock, isUnlocking } = useFigures();
+  const read = useReadAmounts();
+  const [reading, setReading] = useState(false);
+  const last = batches.find((b) => b.status !== "cancelled" && (vault.role === "owner" || b.manager === account));
+  if (!last) return null;
+
+  const fill = async () => {
+    setReading(true);
+    try {
+      if (!covers(vault.address) && !(await unlock())) return;
+      const payments = await readContract(config, { address: vault.address, abi: vaultAbi, chainId: CHAIN_ID, functionName: "getPayments", args: [BigInt(last.id)] });
+      const values = await read(payments.map((p) => p.amount), vault.address);
+      const active = new Set(contributors.filter((c) => c.active).map((c) => c.address));
+      const kept = payments.flatMap((p, i) => (active.has(p.contributor) && values[i]! > 0n ? [[p.contributor, formatMoney(values[i]!)] as const] : []));
+      const left = payments.length - kept.length;
+      onFill(Object.fromEntries(kept), `Filled in from payroll ${last.id + 1}.${left > 0 ? ` ${plural(left, "person is", "people are")} no longer active and left out.` : ""} Check the amounts before you submit.`);
+    } catch (e) {
+      onProblem(explainError(e));
+    } finally {
+      setReading(false);
+    }
+  };
+  return (
+    <Button variant="secondary" disabled={disabled || reading || isUnlocking} onClick={() => void fill()}>
+      {isUnlocking ? "Sign in your wallet" : reading ? "Decrypting" : `Repeat payroll ${last.id + 1}`}
+    </Button>
+  );
 }

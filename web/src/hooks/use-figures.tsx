@@ -91,6 +91,15 @@ export function useFigures(): FiguresContext {
   return value;
 }
 
+/** Reads several values once, for an action and not for display. The permit must already cover the contract. */
+export function useReadAmounts() {
+  const sdk = useZamaSDK();
+  return useCallback(async (handles: readonly Handle[], contract: Address): Promise<bigint[]> => {
+    const values = await Promise.all(handles.map((handle) => (isSet(handle) ? requestFigure(sdk, handle, contract) : 0n)));
+    return values.map((v) => (typeof v === "bigint" ? v : 0n));
+  }, [sdk]);
+}
+
 /** `unknown`: the chain has not said yet which value this is. `empty`: it said there is none, which counts as zero. */
 export type FigureState = "unknown" | "empty" | "denied" | "sealed" | "opening" | "open" | "failed";
 
