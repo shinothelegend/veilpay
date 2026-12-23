@@ -68,7 +68,7 @@ export default function SettingsPage() {
       </Section>
 
       <Section title="Contracts" text="BNB Smart Chain testnet, chain 97.">
-        <dl className="border-t border-line text-[0.9375rem]">
+        <dl className="rows text-[0.9375rem]">
           {([["This organization", vault.address], ["VEILPAY factory", FACTORY!], ["cUSDC, confidential test token", CUSDC], ["USDC, test token", USDC], ["Zama access control list", ACL]] as const).map(([label, address]) => (
             <div key={label} className="flex items-center justify-between gap-6 border-b border-line py-3"><dt className="text-ash">{label}</dt><dd><AddressLink address={address} /></dd></div>
           ))}
@@ -81,7 +81,7 @@ export default function SettingsPage() {
 
 function Section({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <section className="grid gap-x-16 gap-y-6 border-t border-line py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+    <section className="grid gap-x-16 gap-y-6 border-b border-line py-10 last:border-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
       <div><h2 className="type-title text-xl">{title}</h2><p className="mt-2 text-[0.9375rem] text-ash">{text}</p></div>
       <div className="min-w-0">{children}</div>
     </section>
@@ -115,7 +115,7 @@ function Managers({ isOwner }: { isOwner: boolean }) {
   return (
     <Section title="Payroll managers" text="Managers prepare and pay payrolls. They learn whether a payroll fits the budget. They cannot read the limit, the spending or the treasury.">
       {isPending ? <Loading rows={2} /> : (
-        <ul className="border-t border-line">
+        <ul className="rows">
           <li className="flex min-h-14 items-center justify-between gap-4 border-b border-line py-2"><span>{nameOf(vault.owner) ?? "Owner"} <AddressLink address={vault.owner} className="ml-2 text-ash" /></span><span className="text-sm text-ash">Owner</span></li>
           {managers?.map((m) => (
             <li key={m} className="flex min-h-14 items-center justify-between gap-4 border-b border-line py-2">

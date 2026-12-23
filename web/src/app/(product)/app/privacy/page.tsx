@@ -35,11 +35,11 @@ export default function PrivacyPage() {
 
       {id !== null && isPending ? <Loading rows={7} /> : <Perspectives vault={vault} batch={batch} payments={payments} nameOf={nameOf} />}
 
-      <section aria-labelledby="always-public" className="mt-16 grid gap-x-16 gap-y-8 lg:grid-cols-2">
+      <section aria-labelledby="always-public" className="mt-20 grid gap-x-12 gap-y-8 lg:grid-cols-2">
         <div>
           <h2 id="always-public" className="type-title text-2xl">What everyone can see</h2>
           <p className="mt-2 text-ash">Encryption hides amounts. It does not hide who takes part or when.</p>
-          <dl className="mt-6 border-t border-line text-[0.9375rem]">
+          <dl className="rows mt-6 text-[0.9375rem]">
             <Public label="Your organization's contract" value={shortAddress(vault.address)} />
             <Public label="Owner's wallet" value={shortAddress(vault.owner)} />
             <Public label="Payrolls so far" value={String(vault.batchCount)} />
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
         </div>
         <div>
           <h2 className="type-title text-2xl">Good to know</h2>
-          <ul className="mt-6 grid gap-5 border-t border-line pt-5 text-ash">
+          <ul className="mt-6 grid gap-5 text-ash">
             <li><strong className="block text-bone">Access cannot be taken back.</strong> Someone who could read a figure once can always read that figure. Removing a manager only affects new payrolls.</li>
             <li><strong className="block text-bone">A yes or no is information too.</strong> A manager who submits many payrolls can narrow down the limit from the answers. Choose managers you trust with that.</li>
             <li><strong className="block text-bone">Going in and out of cUSDC is public.</strong> The amount is visible when USDC is shielded or unshielded.</li>

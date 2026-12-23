@@ -9,6 +9,7 @@ import type { Batch, Payment } from "@/hooks/use-payroll";
 import { isSet, useWorkspace, type Handle, type Vault } from "@/hooks/use-workspace";
 import { ACL, aclAbi, CHAIN_ID, ZERO_HANDLE } from "@/lib/config";
 import { formatMoney } from "@/lib/format";
+import { Art } from "./ui/art";
 import { Seal } from "./ui/seal";
 
 type ViewId = "public" | "administrator" | "manager" | "contributor";
@@ -70,7 +71,7 @@ export function Perspectives({ vault, batch, payments, nameOf }: { vault: Vault;
   return (
     <section aria-labelledby={`${tabs}-title`}>
       <h2 id={`${tabs}-title`} className="sr-only">Who can read what</h2>
-      <div role="tablist" aria-label="Look through the eyes of" className="grid gap-px overflow-hidden rounded-control border border-line bg-line sm:auto-cols-fr sm:grid-flow-col">
+      <div role="tablist" aria-label="Look through the eyes of" className="grid gap-1 rounded-[1.875rem] bg-raised p-1.5 sm:auto-cols-fr sm:grid-flow-col">
         {views.map((v) => (
           <button
             key={v.id} role="tab" type="button" id={`${tabs}-${v.id}`} aria-selected={v.id === current.id} aria-controls={`${tabs}-panel`} tabIndex={v.id === current.id ? 0 : -1}
@@ -83,31 +84,33 @@ export function Perspectives({ vault, batch, payments, nameOf }: { vault: Vault;
               setView(next.id);
               document.getElementById(`${tabs}-${next.id}`)?.focus();
             }}
-            className="min-h-13 bg-graphite px-4 text-left font-semibold text-ash transition-colors hover:text-bone focus-visible:-outline-offset-4 aria-selected:bg-volt aria-selected:text-graphite sm:text-center"
+            className="relative min-h-12 rounded-full px-4 font-semibold text-ash transition-colors hover:text-bone aria-selected:text-graphite"
           >
-            {v.label}
+            {v.id === current.id && <motion.span layoutId={`${tabs}-pill`} className="lit-volt absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+            <span className="relative">{v.label}</span>
           </button>
         ))}
       </div>
 
       <div role="tabpanel" id={`${tabs}-panel`} aria-labelledby={`${tabs}-${current.id}`} className="mt-8">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-xl">
-            <p className="type-title text-2xl sm:text-3xl" aria-live="polite">
+        <div className="flex items-center justify-between gap-6">
+          <div className="min-w-0">
+            <p className="type-wide text-[clamp(1.75rem,3.6vw,3rem)]" aria-live="polite">
               {readable === null ? (access.isError ? "The access list did not answer" : "Asking the access list") : checked === 0 ? "Nothing is encrypted here yet" : readable === 0 ? `Reads none of the ${checked} values` : `Reads ${readable} of the ${checked} values`}
             </p>
-            <p className="mt-2 text-ash">{current.text}</p>
-          </div>
+            <p className="mt-2 max-w-xl text-ash">{current.text}</p>
           {current.id === "contributor" && payments.length > 1 && (
-            <label className="grid gap-1.5 text-sm text-ash">
+            <label className="mt-5 grid max-w-xs gap-1.5 text-sm text-ash">
               Contributor
               <select className="field min-w-52 text-base text-bone" value={contributor} onChange={(e) => setPerson(e.target.value as Address)}>
                 {payments.map((p) => <option key={p.contributor} value={p.contributor}>{nameOf(p.contributor)}</option>)}
               </select>
             </label>
           )}
+          </div>
+          <Art name="key" className="-my-4 w-32 shrink-0 max-sm:hidden lg:w-40" sizes="160px" />
         </div>
-        <ul className="mt-7 border-t border-line">
+        <ul className="rows mt-6">
           {lines.map((line, i) => (
             <li key={line.label} className="grid min-h-15 grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-6 border-b border-line py-3">
               <span className="min-w-0 truncate">{line.label}</span>
@@ -129,7 +132,7 @@ function Cell({ line, vault, allowed, mine }: { line: Line; vault: Address; allo
   else if (allowed === undefined) [key, content] = ["wait", <span key="w" className="skeleton block h-5 w-28" />];
   else if (!allowed) [key, content] = ["sealed", <span key="s" className="flex items-center gap-3 text-ice"><span className="text-sm max-sm:sr-only">Sealed</span><Seal handle={line.handle} bars={16} className="text-xl" /></span>];
   else if (mine && figure.state === "open") [key, content] = ["value", <span key="v" className="type-figure text-lg font-semibold text-volt">{typeof figure.value === "bigint" ? formatMoney(figure.value) : figure.value ? "Yes" : "No"}</span>];
-  else [key, content] = ["readable", <span key="r" className="bg-volt px-2.5 py-1 text-sm font-bold text-graphite">Can read</span>];
+  else [key, content] = ["readable", <span key="r" className="rounded-full bg-volt px-3 py-1 text-sm font-bold text-graphite">Can read</span>];
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.span key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.14 }} className="justify-self-end">{content}</motion.span>
