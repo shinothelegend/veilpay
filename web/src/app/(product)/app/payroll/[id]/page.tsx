@@ -1,32 +1,39 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useOutcome } from "@/components/payroll/status";
-import { Verdict } from "@/components/payroll/verdict";
+import { Verdict, VERDICT_HEIGHT } from "@/components/payroll/verdict";
 import { Button, ButtonLink, ExternalLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Figure } from "@/components/ui/figure";
 import { AddressLink, Empty, Loading, Notice, PageHeader } from "@/components/ui/parts";
 import { useOperations } from "@/hooks/use-operations";
-import { useAddressBook, useBatch, useBatchTransactions, type Batch, type Payment } from "@/hooks/use-payroll";
+import { useAddressBook, useBatch, useBatchTransactions, useListedBatch, type Batch, type Payment } from "@/hooks/use-payroll";
 import { useVault } from "@/hooks/use-workspace";
 import { vaultAbi } from "@/lib/abi";
 import { txUrl } from "@/lib/config";
-import { formatTime, plural, shortAddress } from "@/lib/format";
+import { formatTime, plural } from "@/lib/format";
 
 export default function PayrollDetailPage() {
   const { id: param } = useParams<{ id: string }>();
   const vault = useVault();
   const id = /^\d{1,9}$/.test(param) && Number(param) < vault.batchCount ? Number(param) : null;
-  const { batch, payments, isError, refetch } = useBatch(vault.address, id);
+  const loaded = useBatch(vault.address, id);
+  const listed = useListedBatch(vault.address, vault.batchCount, id);
+  const { payments, isError, refetch } = loaded;
+  const batch = loaded.batch ?? (isError ? null : listed);
 
   if (id === null) {
     return <Empty title="This payroll does not exist here" action={<ButtonLink href="/app/payroll">All payrolls</ButtonLink>}>It may belong to another of your organizations.</Empty>;
   }
-  if (batch) return <Detail key={id} batch={batch} payments={payments} />;
-  if (isError) return <Empty title="BNB testnet did not answer" action={<Button onClick={() => void refetch()}>Try again</Button>}>This payroll could not be loaded.</Empty>;
-  return <Loading rows={6} />;
+  // The title is known before the payroll is loaded, so it can travel here from the row that was clicked.
+  return (
+    <>
+      <PageHeader title={`Payroll ${id + 1}`} morph={`payroll-${id}`}>{batch ? `${plural(batch.size, "person", "people")}, submitted ${formatTime(batch.submittedAt)}` : "\u00a0"}</PageHeader>
+      {batch ? <Detail key={id} batch={batch} payments={payments} /> : isError ? <Empty title="BNB testnet did not answer" action={<Button onClick={() => void refetch()}>Try again</Button>}>This payroll could not be loaded.</Empty> : <><div className={`panel mb-12 flex flex-col justify-between p-6 sm:p-10 ${VERDICT_HEIGHT}`}><span className="skeleton h-14 w-3/5" /><span className="skeleton h-14 w-44 rounded-full" /></div><Loading /></>}
+    </>
+  );
 }
 
 function Detail({ batch, payments }: { batch: Batch; payments: readonly Payment[] }) {
@@ -40,6 +47,16 @@ function Detail({ batch, payments }: { batch: Batch; payments: readonly Payment[
   const paidOut = batch.status === "executed";
   const people = plural(batch.size, "person", "people");
 
+  // Paying and checking again replace the answer. If its headline is scrolled away by then, bring it back.
+  const answer = `${batch.verdict.approved}-${batch.status}`;
+  const top = useRef<HTMLDivElement>(null);
+  const shown = useRef(answer);
+  useEffect(() => {
+    if (shown.current === answer) return;
+    shown.current = answer;
+    if (top.current && top.current.getBoundingClientRect().top < 88) top.current.scrollIntoView();
+  }, [answer]);
+
   const call = (title: string, functionName: "executeBatch" | "cancelBatch" | "reevaluateBatch") => {
     setConfirm(null);
     void run(title, ({ send }) => send(title, { address: vault.address, abi: vaultAbi, functionName, args: [BigInt(batch.id)] }), { vault: vault.address, batchId: batch.id });
@@ -47,8 +64,9 @@ function Detail({ batch, payments }: { batch: Batch; payments: readonly Payment[
 
   return (
     <>
-      <PageHeader title={`Payroll ${batch.id + 1}`}>{plural(batch.size, "person", "people")}, submitted {formatTime(batch.submittedAt)}</PageHeader>
-      <Verdict key={`${batch.verdict.approved}-${batch.status}`} vault={vault.address} batch={batch} />
+      <div ref={top}><Verdict key={answer} vault={vault.address} batch={batch} /></div>
+
+      {outcome === "nothing-paid" && canAct && <ButtonLink href="/app/payroll/new" className="mt-6">Prepare a new payroll</ButtonLink>}
 
       {isPending && canAct && (
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -65,11 +83,14 @@ function Detail({ batch, payments }: { batch: Batch; payments: readonly Payment[
             <h2 id="people-heading" className="type-title text-2xl">{paidOut ? "What was paid" : "Amounts"}</h2>
           </div>
           <ul className="rows">
+            {payments.length === 0 && Array.from({ length: batch.size }, (_, i) => (
+              <li key={i} aria-hidden="true" className="flex min-h-15 items-center justify-between gap-5 border-b border-line py-3"><span className="grid flex-1 gap-2.5"><span className="skeleton h-4 w-32" /><span className="skeleton h-3 w-24" /></span><span className="skeleton h-5 w-20" /></li>
+            ))}
             {payments.map((p) => {
               const name = nameOf(p.contributor);
               return (
                 <li key={p.contributor} className="flex min-h-15 items-center justify-between gap-5 border-b border-line py-3">
-                  <span className="min-w-0"><span className="block truncate font-medium">{name ?? shortAddress(p.contributor)}</span><AddressLink address={p.contributor} className="text-sm text-ash" /></span>
+                  <span className="min-w-0">{name ? <><span className="block truncate font-medium">{name}</span><AddressLink address={p.contributor} className="text-sm text-ash" /></> : <AddressLink address={p.contributor} className="font-medium" />}</span>
                   <span className="text-lg"><Figure handle={paidOut ? p.paid : p.amount} contract={vault.address} bars={14} /></span>
                 </li>
               );
@@ -120,7 +141,7 @@ function Timeline({ batch }: { batch: Batch }) {
         )}
         <div><dt className="font-semibold">Contract</dt><dd className="mt-0.5"><AddressLink address={vault.address} /></dd></div>
       </dl>
-      <div className="mt-6"><Notice>Anyone can see these facts and the addresses that were paid. Nobody can see an amount without permission.</Notice></div>
+      <div className="mt-6"><Notice>Anyone can see these facts and the addresses in this payroll. Nobody can see an amount without permission.</Notice></div>
     </section>
   );
 }
