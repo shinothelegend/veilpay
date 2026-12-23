@@ -9,7 +9,7 @@ const base =
 const variants: Record<Variant, string> = {
   primary: "bg-volt text-graphite hover:bg-volt-deep disabled:bg-pressed disabled:text-ash",
   secondary: "border border-edge text-bone hover:border-bone hover:bg-raised disabled:border-line disabled:text-edge",
-  quiet: "px-3 text-bone underline decoration-edge decoration-1 underline-offset-4 hover:decoration-volt disabled:text-edge disabled:no-underline",
+  quiet: "px-3! text-bone underline decoration-edge decoration-1 underline-offset-4 hover:decoration-volt disabled:text-edge disabled:no-underline",
   danger: "border border-flame/60 text-flame hover:border-flame hover:bg-flame/10 disabled:border-line disabled:text-edge",
   glass: "bg-graphite/72 text-bone hover:bg-graphite/85",
   bone: "bg-bone text-graphite hover:bg-white disabled:bg-pressed disabled:text-ash",
