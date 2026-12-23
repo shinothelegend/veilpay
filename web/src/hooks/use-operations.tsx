@@ -21,6 +21,8 @@ export interface Operation {
   detail: string;
   transactions: { label: string; hash: Hash; confirmed: boolean }[];
   error: string | null;
+  /** Where to look at the result, once there is one. */
+  link: { href: string; label: string } | null;
 }
 
 export interface LoggedTransaction {
@@ -42,6 +44,7 @@ export interface Steps {
   encrypt: (label: string, contract: Address, amounts: bigint[]) => Promise<{ handles: `0x${string}`[]; proof: `0x${string}` }>;
   send: Write;
   detail: (text: string) => void;
+  link: (href: string, label: string) => void;
   /** For steps the Zama SDK sends itself: names the phase, and records a transaction once it is mined. */
   report: (phase: Phase, detail: string, mined?: { label: string; hash: Hash }) => void;
 }
@@ -93,10 +96,11 @@ export function OperationsProvider({ children }: { children: ReactNode }) {
       const id = ++counter.current;
       const patch = (change: Partial<Operation> | ((op: Operation) => Partial<Operation>)) =>
         setCurrent((op) => (op?.id === id ? { ...op, ...(typeof change === "function" ? change(op) : change) } : op));
-      setCurrent({ id, title, phase: "preparing", detail: "Preparing", transactions: [], error: null });
+      setCurrent({ id, title, phase: "preparing", detail: "Preparing", transactions: [], error: null, link: null });
 
       const steps: Steps = {
         detail: (detail) => patch({ detail }),
+        link: (href, label) => patch({ link: { href, label } }),
         report: (phase, detail, mined) => {
           patch((op) => ({ phase, detail, transactions: mined ? [...op.transactions, { ...mined, confirmed: true }] : op.transactions }));
           if (mined) record(account, { ...mined, vault: options.vault ?? null, batchId: options.batchId ?? null, time: Math.floor(Date.now() / 1000), status: "confirmed" });
