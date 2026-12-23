@@ -66,8 +66,8 @@ export default function LandingPage() {
         </section>
 
         <section className={`${wrap} grid gap-4 py-24 sm:py-36 lg:grid-cols-2`}>
-          <Audience art="jar" tone="volt" title="If you run payroll" cta="Create an organization" href="/app#connect" points={["Up to 16 people in one transaction. All are paid, or none.", "Hand over payroll without handing over your budget.", "Funds sit in a contract only your organization controls."]} />
-          <Audience art="payslip" tone="ice" title="If you are on it" cta="See my pay" href="/pay#connect" points={["Your wallet opens your payslips. There is no account.", "Colleagues cannot look up what you earn.", "Check each payment against its transaction."]} />
+          <Audience art="jar" tone="volt" title="If you run payroll" cta="Create an organization" href="/app#connect" points={["Up to 16 people in one transaction. All are paid, or none.", "Paste your team and the amounts from a spreadsheet.", "Hand over payroll without handing over your budget.", "Funds sit in a contract only your organization controls."]} />
+          <Audience art="payslip" tone="ice" title="If you are on it" cta="See my pay" href="/pay#connect" points={["Your wallet opens your payslips. There is no account.", "Colleagues cannot look up what you earn.", "Save any payslip as a PDF.", "Check each payment against its transaction."]} />
         </section>
       </main>
 
