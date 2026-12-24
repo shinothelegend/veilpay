@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Address } from "viem";
 import { useReadContract, useReadContracts } from "wagmi";
 import { useGrantPermit, useZamaSDK } from "@zama-fhe/react-sdk";
@@ -148,6 +148,8 @@ export function useFigure(handle: Handle | undefined, contract: Address | undefi
 
   const query = useQuery({ ...figureQuery(sdk, account, handle, contract), enabled: open && allowed === true && Boolean(contract) });
 
+  useCountWhenSlow(query.isFetching && query.data === undefined);
+
   const retry = () => void query.refetch();
   if (handle === undefined) return { state: "unknown", value: undefined, retry };
   if (!isSet(handle)) return { state: "empty", value: undefined, retry };
@@ -165,6 +167,9 @@ const figureQuery = (sdk: ZamaSDK, account: Address | undefined, handle: Handle 
   gcTime: 5 * 60_000,
   // The coprocessor finishes a few seconds after the block, so an early request fails and has to be repeated.
   retry: (failures: number, error: Error) => failures < 8 && error.name !== "SigningRejectedError",
+  // After the quick retries, a value that is still being computed is asked for again until it arrives.
+  refetchInterval: (query: { state: { status: string; error: Error | null } }) =>
+    query.state.status === "error" && !["SigningRejectedError", "NotEntitledError"].includes(query.state.error?.name ?? "") ? 30_000 : false as const,
   retryDelay: (attempt: number) => Math.min(1_500 * 1.4 ** attempt, 6_000),
 });
 
@@ -213,9 +218,34 @@ function requestFigure(sdk: ZamaSDK, handle: Handle, contract: Address): Promise
     setTimeout(() => {
       const batch = queues.get(sdk) ?? [];
       queues.delete(sdk);
-      for (let i = 0; i < batch.length; i += REQUEST_SIZE) void settle(sdk, batch.slice(i, i + REQUEST_SIZE));
+      // A request is answered when its slowest value is ready, so what someone typed in never waits for a calculation.
+      for (const part of [batch.filter((e) => !isComputed(e.handle)), batch.filter((e) => isComputed(e.handle))]) {
+        for (let i = 0; i < part.length; i += REQUEST_SIZE) void settle(sdk, part.slice(i, i + REQUEST_SIZE));
+      }
     }, 40);
   });
+}
+
+/** Byte 21 of an FHEVM handle is the position in its input proof, or 0xff for a value the coprocessor calculates. */
+export const isComputed = (handle: Handle) => handle.slice(44, 46).toLowerCase() === "ff";
+
+/** Figures that have been awaited long enough, retries included, to tell the user why. */
+const SLOW_AFTER = 20_000;
+let slow = 0;
+const slowListeners = new Set<() => void>();
+const countSlow = (step: number) => { slow += step; slowListeners.forEach((listener) => listener()); };
+const watchSlow = (listener: () => void) => { slowListeners.add(listener); return () => void slowListeners.delete(listener); };
+
+/** True while Zama's network takes unusually long to answer. */
+export const useSlowNetwork = () => useSyncExternalStore(watchSlow, () => slow > 0, () => false);
+
+function useCountWhenSlow(waiting: boolean) {
+  useEffect(() => {
+    if (!waiting) return;
+    let late = false;
+    const timer = setTimeout(() => { late = true; countSlow(1); }, SLOW_AFTER);
+    return () => { clearTimeout(timer); if (late) countSlow(-1); };
+  }, [waiting]);
 }
 
 async function settle(sdk: ZamaSDK, batch: Waiting[]) {
@@ -227,13 +257,13 @@ async function settle(sdk: ZamaSDK, batch: Waiting[]) {
   } catch (error) {
     if (batch.length === 1) return batch[0]!.reject(error);
     // One value that is not ready must not hold back the others.
-    for (const entry of batch) {
+    await Promise.all(batch.map(async (entry) => {
       try {
         const values = await sdk.decryption.decryptValues([{ encryptedValue: entry.handle, contractAddress: entry.contract }]);
         deliver(entry, values[entry.handle]);
       } catch (e) {
         entry.reject(e);
       }
-    }
+    }));
   }
 }

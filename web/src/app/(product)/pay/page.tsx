@@ -18,7 +18,7 @@ import { useFigure, useFigureList, useFigures } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
 import { useBatchTransactions, usePayslips, type Batch, type Payment } from "@/hooks/use-payroll";
 import { isSet, useWorkspace } from "@/hooks/use-workspace";
-import { CHAIN_ID, CUSDC, cusdcAbi, FACTORY, FAUCET, txUrl, USDC } from "@/lib/config";
+import { CHAIN_ID, CUSDC, cusdcAbi, FACTORY, FAUCET, INCOME_PROOF, txUrl, USDC } from "@/lib/config";
 import { formatMoney, formatTime, parseMoney } from "@/lib/format";
 import { saveFile, toCsv } from "@/lib/import";
 
@@ -58,7 +58,10 @@ function MyPay({ account }: { account: Address }) {
       {slips.payslips.length > 1 && <Earnings payslips={slips.payslips} />}
 
       <section aria-labelledby="payslips" className="mt-16">
-        <h2 id="payslips" className="type-wide mb-6 text-[2rem] sm:text-[2.75rem]">Payslips</h2>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <h2 id="payslips" className="type-wide text-[2rem] sm:text-[2.75rem]">Payslips</h2>
+          {INCOME_PROOF && <ButtonLink href="/pay/proofs" variant="secondary">Prove your income</ButtonLink>}
+        </div>
         {!FACTORY ? <Notice tone="flame">No VEILPAY factory address is configured for this build, so payslips cannot be looked up.</Notice>
           : loading ? <Loading rows={4} />
           : (error || slips.error) && slips.payslips.length === 0 ? <Empty title="BNB testnet did not answer" action={<Button onClick={() => { refetch(); slips.refetch(); void refetchBalance(); }}>Try again</Button>}>Your payslips could not be loaded.</Empty>

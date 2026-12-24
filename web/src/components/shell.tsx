@@ -8,6 +8,7 @@ import { useWorkspace } from "@/hooks/use-workspace";
 import { shortAddress } from "@/lib/format";
 import { Ambient } from "./ambient";
 import { AccountButton, WrongChain } from "./connect";
+import { SlowNetwork } from "./slow-network";
 import { OperationTray } from "./operation-tray";
 import { RevealToggle } from "./reveal-toggle";
 import { ThemeToggle } from "./theme";
@@ -80,7 +81,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         <main id="main" className="mx-auto max-w-7xl px-4 pt-4 pb-36 sm:px-8 lg:px-10 lg:pt-4 lg:pb-24">
           {vault && vaults.length > 1 && <WorkspacePicker className="mb-6 lg:hidden" vaults={vaults} value={vault.address} onChange={select} nameOf={optionName} />}
-          <WrongChain />
+          <WrongChain /><SlowNetwork />
           {/* The key drops amounts and dialogs that belong to the organization that was open before. */}
           <ViewTransition key={pathname} enter="page" exit="page" default="none"><div key={vault?.address}>{children}</div></ViewTransition>
         </main>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Address } from "viem";
-import { useFigures } from "@/hooks/use-figures";
+import { useFigures, useSlowNetwork } from "@/hooks/use-figures";
 import type { Batch } from "@/hooks/use-payroll";
 import { Button } from "../ui/button";
 import { Light } from "../ui/light";
@@ -16,6 +16,7 @@ export const VERDICT_HEIGHT = "min-h-[25rem] sm:min-h-[23rem]";
 export function Verdict({ vault, batch }: { vault: Address; batch: Batch }) {
   const { outcome, state, withinBudget, funded, retry } = useOutcome(vault, batch);
   const { unlock, isUnlocking } = useFigures();
+  const slow = useSlowNetwork();
   // The light only floods in when the answer arrives in front of you, not on every visit to a payroll already read.
   const [arrives] = useState(state !== "open");
 
@@ -31,10 +32,10 @@ export function Verdict({ vault, batch }: { vault: Address; batch: Batch }) {
     const copy = {
       sealed: ["The result is encrypted", "The contract compared this payroll with the limit without decrypting either. Sign once to read its answer."],
       unknown: ["Loading the result", "The contract's answer is still loading from BNB testnet."],
-      opening: ["Reading the result", "Zama's network is computing and decrypting it for your wallet. This can take a few seconds."],
+      opening: ["Reading the result", slow ? "Zama's network is still computing it. It appears here by itself once it is ready." : "Zama's network is computing and decrypting it for your wallet. This can take a few seconds."],
       open: ["Reading the result", "One moment."],
       denied: ["You cannot read this result", "Only the manager who submitted this payroll and the owner can."],
-      failed: ["The result could not be read", "It may still be computing, or Zama's relayer did not answer."],
+      failed: ["The result could not be read", "It may still be computing, or Zama's relayer did not answer. The app keeps trying."],
       empty: ["No result", "This payroll has not been checked."],
     }[state];
     return (

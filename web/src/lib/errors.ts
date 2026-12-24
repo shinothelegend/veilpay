@@ -15,6 +15,9 @@ const REVERTS: Record<string, string> = {
   InvalidContributor: "This address cannot be a contributor.",
   InvalidBatchSize: "A payroll can hold 1 to 16 people. Split larger teams into several payrolls.",
   MissingInputProof: "The encrypted amounts arrived without a proof. Encrypt them again.",
+  InvalidVerifier: "Enter the other person's wallet address, not your own.",
+  PayrollNotPaid: "One of these payrolls was not paid, so it cannot count.",
+  NotVault: "This employer's contract was not made by VEILPAY, so its payments cannot be proven here.",
   EnforcedPause: "The cUSDC test token is paused by its operator. Try again later.",
 };
 

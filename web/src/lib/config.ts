@@ -12,6 +12,9 @@ export const LOGS_RPC_URL = process.env.NEXT_PUBLIC_LOGS_RPC_URL || "https://bsc
 
 export const FACTORY = (process.env.NEXT_PUBLIC_FACTORY_ADDRESS || deployment.factory) as Address | null;
 
+/** Proves "paid at least X" to one person. Without an address the app does not offer it. */
+export const INCOME_PROOF = (process.env.NEXT_PUBLIC_INCOME_PROOF_ADDRESS || deployment.incomeProof) as Address | null;
+
 /** Zama's official test tokens on BNB testnet, as listed in the on-chain wrapper registry. */
 export const USDC: Address = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC";
 export const CUSDC: Address = "0xbD875FBC6048461f703691793049Da082CeF9e78";
@@ -25,6 +28,8 @@ export const ZERO_HANDLE = `0x${"0".repeat(64)}` as const;
 export const aclAbi = parseAbi([
   "function persistAllowed(bytes32 handle, address account) view returns (bool)",
   "function isAllowedForDecryption(bytes32 handle) view returns (bool)",
+  "function allow(bytes32 handle, address account)",
+  "function multicall(bytes[] data) payable returns (bytes[])",
 ]);
 
 export const usdcAbi = parseAbi([
