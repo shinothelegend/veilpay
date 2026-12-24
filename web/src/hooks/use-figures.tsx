@@ -1,13 +1,14 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Address } from "viem";
-import { useReadContract } from "wagmi";
+import { useReadContract, useReadContracts } from "wagmi";
 import { useGrantPermit, useZamaSDK } from "@zama-fhe/react-sdk";
 import type { ZamaSDK } from "@zama-fhe/sdk";
 import { ACL, aclAbi, CHAIN_ID, CUSDC } from "@/lib/config";
 import { explainError } from "@/lib/errors";
+import { useStored } from "@/lib/storage";
 import { isSet, useWorkspace, type Handle } from "./use-workspace";
 
 /**
@@ -16,7 +17,7 @@ import { isSet, useWorkspace, type Handle } from "./use-workspace";
  * 1. `unlock` asks for one EIP-712 signature: a permit scoped to the contracts whose figures are on screen.
  *    A figure of any other contract stays sealed, because reading it would make the wallet ask by surprise.
  * 2. Each figure first asks the on-chain ACL whether this wallet may read it. Only then is it requested.
- * 3. Requests made in the same moment are joined, so a page of figures costs one relayer call.
+ * 3. Requests made in the same moment are joined, so a page of figures costs a few relayer calls and not dozens.
  */
 interface FiguresContext {
   /** True when everything on screen that this wallet may read is revealed. */
@@ -62,6 +63,7 @@ export function FiguresProvider({ children }: { children: ReactNode }) {
   }, [account, opened, wanted, vault, employers, grantPermit]);
 
   const cover = useCallback(() => setOpened(null), []);
+  useCoverWhenIdle(opened !== null, cover);
   const dismiss = useCallback(() => setError(null), []);
   const want = useCallback((contract: Address) => {
     const add = (step: number) =>
@@ -83,6 +85,31 @@ export function FiguresProvider({ children }: { children: ReactNode }) {
     };
   }, [account, opened, wanted, want, isPending, error, dismiss, unlock, cover]);
   return <Context value={value}>{children}</Context>;
+}
+
+/** Minutes without a touch, a key or a movement until figures cover themselves. Zero means never. */
+export function useIdleMinutes() {
+  return useStored<number>("veilpay.cover-after", 5);
+}
+
+function useCoverWhenIdle(open: boolean, cover: () => void) {
+  const [minutes] = useIdleMinutes();
+  useEffect(() => {
+    if (!open || !(minutes > 0)) return;
+    let last = Date.now();
+    const check = () => { if (Date.now() - last >= minutes * 60_000) cover(); };
+    // A computer that slept, or a hidden tab with slow timers, is checked before the first movement counts.
+    const active = () => { check(); last = Date.now(); };
+    const signs = ["pointermove", "pointerdown", "keydown", "wheel", "touchmove"] as const;
+    signs.forEach((sign) => window.addEventListener(sign, active, { passive: true }));
+    document.addEventListener("visibilitychange", check);
+    const timer = setInterval(check, 5_000);
+    return () => {
+      signs.forEach((sign) => window.removeEventListener(sign, active));
+      document.removeEventListener("visibilitychange", check);
+      clearInterval(timer);
+    };
+  }, [open, minutes, cover]);
 }
 
 export function useFigures(): FiguresContext {
@@ -119,16 +146,7 @@ export function useFigure(handle: Handle | undefined, contract: Address | undefi
   const wanted = allowed === true ? contract : undefined;
   useEffect(() => (wanted ? want(wanted) : undefined), [wanted, want]);
 
-  const query = useQuery({
-    queryKey: ["figure", account, contract, handle],
-    queryFn: () => requestFigure(sdk, handle!, contract!),
-    enabled: open && allowed === true && Boolean(contract),
-    staleTime: Infinity,
-    gcTime: 5 * 60_000,
-    // The coprocessor finishes a few seconds after the block, so an early request fails and has to be repeated.
-    retry: (failures, error) => failures < 8 && error.name !== "SigningRejectedError",
-    retryDelay: (attempt) => Math.min(1_500 * 1.4 ** attempt, 6_000),
-  });
+  const query = useQuery({ ...figureQuery(sdk, account, handle, contract), enabled: open && allowed === true && Boolean(contract) });
 
   const retry = () => void query.refetch();
   if (handle === undefined) return { state: "unknown", value: undefined, retry };
@@ -138,6 +156,33 @@ export function useFigure(handle: Handle | undefined, contract: Address | undefi
   if (query.data !== undefined) return { state: "open", value: query.data, retry };
   if (query.isError) return { state: "failed", value: undefined, retry };
   return { state: "opening", value: undefined, retry };
+}
+
+const figureQuery = (sdk: ZamaSDK, account: Address | undefined, handle: Handle | undefined, contract: Address | undefined) => ({
+  queryKey: ["figure", account, contract, handle],
+  queryFn: () => requestFigure(sdk, handle!, contract!),
+  staleTime: Infinity,
+  gcTime: 5 * 60_000,
+  // The coprocessor finishes a few seconds after the block, so an early request fails and has to be repeated.
+  retry: (failures: number, error: Error) => failures < 8 && error.name !== "SigningRejectedError",
+  retryDelay: (attempt: number) => Math.min(1_500 * 1.4 ** attempt, 6_000),
+});
+
+/** Several figures at once, for a chart or a sum. It shares its answers with `useFigure`. Null is a value that is not open. */
+export function useFigureList(refs: readonly { handle: Handle; contract: Address }[]): (bigint | boolean | null)[] {
+  const { account } = useWorkspace();
+  const { covers } = useFigures();
+  const sdk = useZamaSDK();
+  const { data: allowed } = useReadContracts({
+    allowFailure: false,
+    contracts: refs.map(({ handle }) => ({ address: ACL, abi: aclAbi, chainId: CHAIN_ID, functionName: "persistAllowed", args: [handle, account!] }) as const),
+    query: { enabled: Boolean(account) && refs.length > 0, staleTime: 60_000 },
+  });
+  const answers = useQueries({
+    queries: refs.map(({ handle, contract }, i) => ({ ...figureQuery(sdk, account, handle, contract), enabled: isSet(handle) && covers(contract) && allowed?.[i] === true })),
+  });
+  // Covered means covered, also for what is still in the cache.
+  return refs.map(({ handle, contract }, i) => (!isSet(handle) ? 0n : covers(contract) ? answers[i]?.data ?? null : null));
 }
 
 /** Reads the FHEVM access control list. `undefined` while loading. */
@@ -155,6 +200,8 @@ export function useCanRead(handle: Handle | undefined, account: Address | undefi
 }
 
 type Waiting = { handle: Handle; contract: Address; resolve: (value: bigint | boolean) => void; reject: (error: unknown) => void };
+/** Zama's network answers a long request more slowly than a few short ones side by side. What is higher on the page goes first. */
+const REQUEST_SIZE = 8;
 const queues = new WeakMap<ZamaSDK, Waiting[]>();
 
 function requestFigure(sdk: ZamaSDK, handle: Handle, contract: Address): Promise<bigint | boolean> {
@@ -166,7 +213,7 @@ function requestFigure(sdk: ZamaSDK, handle: Handle, contract: Address): Promise
     setTimeout(() => {
       const batch = queues.get(sdk) ?? [];
       queues.delete(sdk);
-      void settle(sdk, batch);
+      for (let i = 0; i < batch.length; i += REQUEST_SIZE) void settle(sdk, batch.slice(i, i + REQUEST_SIZE));
     }, 40);
   });
 }
