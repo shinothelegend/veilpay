@@ -9,16 +9,18 @@ import { UnshieldAlreadyFinalizedError } from "@zama-fhe/sdk";
 import { useVaultName } from "@/components/shell";
 import { Art } from "@/components/ui/art";
 import { Button, ButtonLink, ExternalLink } from "@/components/ui/button";
+import { CostChart } from "@/components/ui/cost-chart";
 import { Dialog } from "@/components/ui/dialog";
 import { Figure } from "@/components/ui/figure";
 import { Light } from "@/components/ui/light";
 import { AddressLink, Empty, Field, Loading, Notice } from "@/components/ui/parts";
-import { useFigure, useFigures } from "@/hooks/use-figures";
+import { useFigure, useFigureList, useFigures } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
 import { useBatchTransactions, usePayslips, type Batch, type Payment } from "@/hooks/use-payroll";
 import { isSet, useWorkspace } from "@/hooks/use-workspace";
 import { CHAIN_ID, CUSDC, cusdcAbi, FACTORY, FAUCET, txUrl, USDC } from "@/lib/config";
 import { formatMoney, formatTime, parseMoney } from "@/lib/format";
+import { saveFile, toCsv } from "@/lib/import";
 
 export default function PayPage() {
   const { account } = useWorkspace();
@@ -42,7 +44,7 @@ function MyPay({ account }: { account: Address }) {
       <h1 className="type-title relative max-w-[9ch] sm:max-w-none text-xl sm:text-2xl">Your cUSDC balance</h1>
       <div className="relative">
       <p className="flex min-h-[1.2em] flex-wrap items-baseline gap-x-4 text-[clamp(2.75rem,10vw,7.5rem)] leading-none">{balance === undefined && balanceFailed ? <span className="type-title text-2xl sm:text-3xl">Your balance could not be loaded.</span> : <Figure handle={balance} contract={CUSDC} className="type-wide!" />}</p>
-      <p className="mt-4 max-w-md text-[#d3d8db]">Encrypted on chain. Your employer can read what it paid you, but not this balance.</p>
+      <p className="mt-4 max-w-md text-mist">Encrypted on chain. Your employer can read what it paid you, but not this balance.</p>
       {isSet(balance) && (
         <div className="mt-6 flex flex-wrap gap-3">
           {!open && <Button disabled={isUnlocking} onClick={() => void unlock()}>{isUnlocking ? "Sign in your wallet" : "Show what I earned"}</Button>}
@@ -52,6 +54,8 @@ function MyPay({ account }: { account: Address }) {
       </div>
       </section>
       <PendingUnshield />
+
+      {slips.payslips.length > 1 && <Earnings payslips={slips.payslips} />}
 
       <section aria-labelledby="payslips" className="mt-16">
         <h2 id="payslips" className="type-wide mb-6 text-[2rem] sm:text-[2.75rem]">Payslips</h2>
@@ -69,6 +73,33 @@ function MyPay({ account }: { account: Address }) {
   );
 }
 
+/** What this wallet earned, from its own payslips. The file is made here, from amounts that are already open. */
+function Earnings({ payslips }: { payslips: ReturnType<typeof usePayslips>["payslips"] }) {
+  const vaultName = useVaultName();
+  const [saving, setSaving] = useState(false);
+  const values = useFigureList(payslips.map((s) => ({ handle: s.payment.paid, contract: s.vault })));
+  const amounts = values.map((v) => (typeof v === "bigint" ? v : null));
+  const recent = payslips.slice(0, 12).map((s, i) => ({ id: `${s.vault}-${s.batch.id}`, name: vaultName(s.vault), when: formatTime(s.batch.closedAt), href: `/pay/${s.vault}/${s.batch.id}`, value: amounts[i]! })).reverse();
+  const save = () => {
+    const rows = payslips.map((s, i) => [vaultName(s.vault), s.vault, String(s.batch.id + 1), new Date(s.batch.closedAt * 1000).toISOString(), formatMoney(amounts[i]!).replaceAll(",", "")]);
+    saveFile("payslips.csv", "text/csv;charset=utf-8", toCsv([["Employer", "Contract", "Payroll", "Paid at (UTC)", "Paid in cUSDC"], ...rows]));
+    setSaving(false);
+  };
+  return (
+    <section className="mt-4">
+      <CostChart title="What you earned" total={`cUSDC in your last ${recent.length} payslips`} costs={recent} seal={payslips[0]!.payment.paid} />
+      {amounts.every((a) => a !== null) && <Button variant="secondary" className="mt-4" onClick={() => setSaving(true)}>Save payslips as CSV</Button>}
+      <Dialog open={saving} onClose={() => setSaving(false)} title="Save payslips as CSV">
+        <p className="text-ash">The file holds everything you earned as plain text. Encryption does not protect it once it leaves this page.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button onClick={save}>Save CSV file</Button>
+          <Button variant="secondary" onClick={() => setSaving(false)}>Not now</Button>
+        </div>
+      </Dialog>
+    </section>
+  );
+}
+
 function Payslip({ vault, batch, payment }: { vault: Address; batch: Batch; payment: Payment }) {
   const vaultName = useVaultName();
   const { data } = useBatchTransactions(vault, batch);
@@ -76,7 +107,7 @@ function Payslip({ vault, batch, payment }: { vault: Address; batch: Batch; paym
   return (
     <li className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-b border-line py-5">
       <div className="min-w-0">
-        <Link href={`/pay/${vault}/${batch.id}`} className="block truncate font-semibold transition-colors group-hover:text-volt after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-volt">
+        <Link href={`/pay/${vault}/${batch.id}`} className="block truncate font-semibold transition-colors group-hover:text-spark after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-spark">
           <ViewTransition name={`slip-${vault}-${batch.id}`} share="morph" default="none"><span className="inline-block">{vaultName(vault)}</span></ViewTransition>
         </Link>
         <p className="text-sm text-ash">{formatTime(batch.closedAt)}</p>
@@ -84,8 +115,8 @@ function Payslip({ vault, batch, payment }: { vault: Address; batch: Batch; paym
       </div>
       <div className="text-right text-2xl">
         <Figure handle={payment.paid} contract={vault} bars={16} className="font-semibold" />
-        {figure.state === "open" && figure.value === 0n && <p className="mt-1 max-w-56 text-sm text-flame">Nothing was paid. This payroll did not pass its budget check.</p>}
       </div>
+      {figure.state === "open" && figure.value === 0n && <p className="col-span-2 text-sm text-flame sm:text-right">Nothing was paid. This payroll did not pass its budget check.</p>}
     </li>
   );
 }

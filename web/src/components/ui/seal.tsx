@@ -24,7 +24,7 @@ export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <svg viewBox="0 0 20 20" className="h-[1.05em] w-[1.05em]" aria-hidden="true">
-        <g fill="var(--color-volt)">
+        <g fill="var(--color-mark)">
           <rect x="0" y="0" width="3" height="20" />
           <rect x="5" y="5" width="3" height="15" />
           <rect x="10" y="11" width="3" height="9" />

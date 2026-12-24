@@ -31,7 +31,7 @@ export function Empty({ title, children, action, art }: { title: string; childre
 }
 
 export function Notice({ tone = "ice", children, action }: { tone?: "ice" | "flame" | "volt"; children: ReactNode; action?: ReactNode }) {
-  const edge = { ice: "border-ice/45", flame: "border-flame", volt: "border-volt" }[tone];
+  const edge = { ice: "border-ice/45", flame: "border-flame", volt: "border-spark" }[tone];
   return (
     <div className={`flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[1.125rem] border bg-raised py-3.5 pr-4 pl-5 ${edge}`}>
       <div className="max-w-2xl text-[0.9375rem]">{children}</div>

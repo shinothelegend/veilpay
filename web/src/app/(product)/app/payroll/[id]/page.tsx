@@ -8,6 +8,7 @@ import { Button, ButtonLink, ExternalLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Figure } from "@/components/ui/figure";
 import { AddressLink, Empty, Loading, Notice, PageHeader } from "@/components/ui/parts";
+import { AddressMark } from "@/components/ui/mark";
 import { useFigures, useReadAmounts } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
 import { useAddressBook, useBatch, useBatchTransactions, useListedBatch, type Batch, type Payment } from "@/hooks/use-payroll";
@@ -95,8 +96,9 @@ function Detail({ batch, payments }: { batch: Batch; payments: readonly Payment[
             {payments.map((p) => {
               const name = nameOf(p.contributor);
               return (
-                <li key={p.contributor} className="flex min-h-15 items-center justify-between gap-5 border-b border-line py-3">
-                  <span className="min-w-0">{name ? <><span className="block truncate font-medium">{name}</span><AddressLink address={p.contributor} className="text-sm text-ash" /></> : <AddressLink address={p.contributor} className="font-medium" />}</span>
+                <li key={p.contributor} className="flex min-h-18 items-center justify-between gap-4 border-b border-line py-3">
+                  <AddressMark address={p.contributor} />
+                  <span className="min-w-0 flex-1">{name ? <><span className="block truncate font-medium">{name}</span><AddressLink address={p.contributor} className="text-sm text-ash" /></> : <AddressLink address={p.contributor} className="font-medium" />}</span>
                   <span className="text-lg"><Figure handle={paidOut ? p.paid : p.amount} contract={vault.address} bars={14} /></span>
                 </li>
               );

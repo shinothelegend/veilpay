@@ -64,7 +64,7 @@ function PayrollRow({ batch }: { batch: Batch }) {
   return (
     <li className="grid gap-x-8 gap-y-3 border-b border-line py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div>
-        <Link href={`/app/payroll/${batch.id}`} className="inline-flex min-h-8 items-center pointer-coarse:min-h-11 font-semibold underline decoration-edge underline-offset-4 hover:decoration-volt">Payroll {batch.id + 1}</Link>
+        <Link href={`/app/payroll/${batch.id}`} className="inline-flex min-h-8 items-center pointer-coarse:min-h-11 font-semibold underline decoration-edge underline-offset-4 hover:decoration-spark">Payroll {batch.id + 1}</Link>
         <p className="text-sm text-ash">{plural(batch.size, "recipient")}</p>
       </div>
       <ul className="grid gap-2.5 pointer-coarse:gap-5">

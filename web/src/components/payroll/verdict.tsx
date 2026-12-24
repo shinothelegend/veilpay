@@ -42,7 +42,7 @@ export function Verdict({ vault, batch }: { vault: Address; batch: Batch }) {
         <Light tone={state === "denied" ? null : "ice"} />
         <Seal handle={batch.verdict.approved} bars={42} working={state === "opening" || state === "open"} className={`relative max-w-full overflow-hidden text-6xl sm:text-7xl ${state === "denied" ? "text-edge" : "text-ice"}`} />
         <h2 id="verdict" className="type-wide relative mt-7 text-[clamp(1.875rem,4vw,3.25rem)]">{copy[0]}</h2>
-        <p className="relative mt-3 max-w-xl text-lg text-[#d3d8db]">{copy[1]}</p>
+        <p className="relative mt-3 max-w-xl text-lg text-mist">{copy[1]}</p>
         {state === "sealed" && <Button className="relative mt-7 min-h-14 px-8 text-lg!" disabled={isUnlocking} onClick={() => void unlock()}>{isUnlocking ? "Sign in your wallet" : "Read the result"}</Button>}
         {state === "failed" && <Button className="relative mt-6" variant="secondary" onClick={retry}>Try again</Button>}
       </section>

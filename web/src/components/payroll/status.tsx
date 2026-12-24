@@ -8,7 +8,7 @@ export type Outcome = "awaiting" | "approved" | "over-budget" | "unfunded" | "pa
 
 const COPY: Record<Outcome, { label: string; tone: string }> = {
   awaiting: { label: "Awaiting verification", tone: "text-ice" },
-  approved: { label: "Budget approved", tone: "text-volt" },
+  approved: { label: "Budget approved", tone: "text-spark" },
   "over-budget": { label: "Over the limit", tone: "text-flame" },
   unfunded: { label: "Treasury too low", tone: "text-flame" },
   paid: { label: "Completed", tone: "text-bone" },
@@ -37,5 +37,5 @@ export function useOutcome(vault: Address, batch: Batch) {
 export function BatchStatusLabel({ vault, batch }: { vault: Address; batch: Batch }) {
   const { outcome } = useOutcome(vault, batch);
   const { label, tone } = COPY[outcome];
-  return <span className={`font-medium ${tone}`}>{label}</span>;
+  return <span className={`inline-flex items-center gap-2 font-medium ${tone}`}><span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-current" />{label}</span>;
 }

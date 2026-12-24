@@ -4,10 +4,10 @@ in vec2 at; void main() { gl_Position = vec4(at, 0., 1.); }`;
 /** Pass one: the light field, the payroll tape, and the fluted glass that seals it. Distances are CSS pixels, y up. */
 export const SCENE = `#version 300 es
 precision highp float;
-uniform vec2 size; uniform float ratio, clock, split, rib; uniform vec4 band; // center y, text height, tape width, scroll
+uniform vec2 size; uniform float ratio, clock, split, rib, day; uniform vec4 band; // center y, text height, tape width, scroll
 uniform sampler2D tape;
 out vec4 color;
-const vec3 GRAPHITE = vec3(.075, .083, .09), VOLT = vec3(.965, .94, .14), AMBER = vec3(1., .66, .08), EMBER = vec3(1., .36, .17), ICE = vec3(.69, .87, .96), DEEP = vec3(.3, .63, .83);
+const vec3 GRAPHITE = vec3(.075, .083, .09), PALE = vec3(.91, .933, .941), VOLT = vec3(.965, .94, .14), AMBER = vec3(1., .66, .08), EMBER = vec3(1., .36, .17), ICE = vec3(.69, .87, .96), DEEP = vec3(.3, .63, .83);
 float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
@@ -22,7 +22,8 @@ vec3 field(vec2 p) {
   warm = mix(EMBER, warm, smoothstep(-.02, .3, uv.x * .75 + uv.y * .8 + .03 * wave));
   vec3 cool = mix(ICE, DEEP, smoothstep(.62, 1.12, uv.x + .25 * (.3 - uv.y) + .05 * wave));
   vec3 hue = mix(cool, warm, open);
-  vec3 c = mix(GRAPHITE, hue * hue * .34 + .02, smoothstep(0., .42, lit));
+  vec3 page = mix(GRAPHITE, PALE, day);
+  vec3 c = mix(page, mix(hue * hue * .34 + .02, mix(PALE, hue, .4), day), smoothstep(0., .42, lit));
   c = mix(c, hue, smoothstep(.24, .86, lit));
   return mix(c, mix(hue, vec3(1.), .42), smoothstep(.93, 1., lit) * smoothstep(.16, -.12, uv.y));
 }

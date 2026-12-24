@@ -46,7 +46,7 @@ export function OperationTray() {
             onFocus={() => setHeld(true)}
             onBlur={() => setHeld(false)}
             aria-label={current.title}
-            className="pointer-events-auto relative w-full overflow-hidden rounded-3xl border border-line bg-raised p-5 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.7)] sm:w-96"
+            className="pointer-events-auto relative w-full overflow-hidden rounded-3xl border border-line bg-raised p-5 shadow-[0_18px_40px_-12px_var(--color-shade)] sm:w-96"
           >
             <div className="relative flex items-start justify-between gap-4">
               <div className="flex min-w-0 items-start gap-3.5">
@@ -81,7 +81,7 @@ export function OperationTray() {
                 ))}
               </ul>
             )}
-            {isDone && current.link && current.link.href !== path && <Link href={current.link.href} onClick={dismiss} className="mt-3 inline-flex min-h-11 items-center font-semibold underline decoration-volt underline-offset-4">{current.link.label}</Link>}
+            {isDone && current.link && current.link.href !== path && <Link href={current.link.href} onClick={dismiss} className="mt-3 inline-flex min-h-11 items-center font-semibold underline decoration-spark underline-offset-4">{current.link.label}</Link>}
           </motion.section>
         )}
       </AnimatePresence>
@@ -99,7 +99,7 @@ function Mark({ phase }: { phase: Phase }) {
           <svg viewBox="0 0 16 16" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
             <motion.path d={phase === "done" ? "M3 8.500l3.500 3.500L13 4.500" : "M4 4l8 8M12 4l-8 8"} initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }} />
           </svg>
-        ) : <svg viewBox="0 0 20 20" className="size-6 animate-spin text-volt motion-reduce:animate-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M10 2.500a7.500 7.500 0 017.500 7.500" /></svg>}
+        ) : <svg viewBox="0 0 20 20" className="size-6 animate-spin text-spark motion-reduce:animate-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M10 2.500a7.500 7.500 0 017.500 7.500" /></svg>}
     </span>
   );
 }

@@ -10,7 +10,7 @@ export function GrowingSeal({ handle, className = "" }: { handle: string; classN
       {Array.from({ length: 21 }, (_, i) => {
         const byte = parseInt(hex.slice(i * 2, i * 2 + 2), 16) || 0;
         const tall = 24 + (byte / 255) * 36;
-        return <motion.rect key={i} x={i * 10} width={byte % 3 === 0 ? 7 : 4} y={(60 - tall) / 2} height={tall} fill="var(--color-graphite)" style={{ transformBox: "fill-box", transformOrigin: "center" }} variants={{ flat: { scaleY: 0.05 }, up: { scaleY: 1 } }} transition={{ type: "spring", stiffness: 170, damping: 17 }} />;
+        return <motion.rect key={i} x={i * 10} width={byte % 3 === 0 ? 7 : 4} y={(60 - tall) / 2} height={tall} fill="var(--color-ink)" style={{ transformBox: "fill-box", transformOrigin: "center" }} variants={{ flat: { scaleY: 0.05 }, up: { scaleY: 1 } }} transition={{ type: "spring", stiffness: 170, damping: 17 }} />;
       })}
     </motion.svg>
   );

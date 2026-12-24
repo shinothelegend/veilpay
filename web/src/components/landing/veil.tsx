@@ -1,7 +1,8 @@
 "use client";
 
-import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { animate, motion, useMotionTemplate, useMotionValue, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { useStill } from "@/hooks/use-still";
 import { Seal } from "../ui/seal";
 import { EXAMPLE, EXAMPLE_TOTAL, money } from "./example";
 
@@ -9,7 +10,7 @@ const total = EXAMPLE.reduce((sum, p) => sum + p.amount, 0);
 
 /** One payroll, two readers. Drag the edge of the veil to move between them. */
 export function Veil() {
-  const still = useReducedMotion();
+  const still = useStill();
   const position = useMotionValue(100);
   const [value, setValue] = useState(50);
   const touched = useRef(false);
@@ -44,9 +45,9 @@ export function Veil() {
       </div>
       <div className="relative touch-pan-y select-none">
         <Ledger open />
-        <motion.div aria-hidden="true" className="absolute inset-0 bg-[#1a2126]" style={{ clipPath: clip }}><Ledger open={false} /></motion.div>
+        <motion.div aria-hidden="true" className="absolute inset-0 bg-raised" style={{ clipPath: clip }}><Ledger open={false} /></motion.div>
         <motion.div aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-1 -translate-x-1/2 bg-volt" style={{ left }}>
-          <span className="absolute top-1/2 left-1/2 grid h-14 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-control bg-volt text-graphite">
+          <span className="absolute top-1/2 left-1/2 grid h-14 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-control bg-volt text-ink">
             <svg viewBox="0 0 20 16" className="w-5" fill="none" stroke="currentColor" strokeWidth="2.25"><path d="M6 3L1.500 8 6 13M14 3l4.500 5L14 13" /></svg>
           </span>
         </motion.div>

@@ -6,9 +6,11 @@ import { ViewTransition, type ReactNode } from "react";
 import { useAddressBook } from "@/hooks/use-payroll";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { shortAddress } from "@/lib/format";
+import { Ambient } from "./ambient";
 import { AccountButton, WrongChain } from "./connect";
 import { OperationTray } from "./operation-tray";
 import { RevealToggle } from "./reveal-toggle";
+import { ThemeToggle } from "./theme";
 import { Wordmark } from "./ui/seal";
 
 const NAV = [
@@ -35,8 +37,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const active = NAV.findIndex((item) => isActive(item.href));
 
   return (
-    <div className="lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
-      <a href="#main" className="sr-only z-50 bg-volt px-4 py-3 font-semibold text-graphite focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
+    <div className="relative isolate min-h-dvh lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+      <Ambient />
+      <a href="#main" className="sr-only z-50 bg-volt px-4 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
 
       <aside className="sticky top-0 hidden h-dvh flex-col px-4 py-6 lg:flex">
         <Link href="/" className="inline-flex min-h-11 items-center px-3 text-lg"><Wordmark /></Link>
@@ -52,7 +55,7 @@ export function Shell({ children }: { children: ReactNode }) {
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className="relative flex min-h-11 items-center gap-3.5 rounded-full px-4 font-medium text-ash transition-colors hover:text-bone aria-[current=page]:font-semibold aria-[current=page]:text-graphite"
+              className="relative flex min-h-11 items-center gap-3.5 rounded-full px-4 font-medium text-ash transition-colors hover:text-bone aria-[current=page]:font-semibold aria-[current=page]:text-ink"
             >
               <svg viewBox="0 0 18 18" className="relative size-4.5" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={item.icon} /></svg>
               <span className="relative">{item.label}</span>
@@ -60,16 +63,17 @@ export function Shell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="mt-auto grid gap-3 px-3 text-[0.9375rem]">
-          {employers.length > 0 && <Link href="/pay" className="inline-flex min-h-11 items-center underline decoration-edge underline-offset-4 hover:decoration-volt">Go to my pay</Link>}
+          {employers.length > 0 && <Link href="/pay" className="inline-flex min-h-11 items-center underline decoration-edge underline-offset-4 hover:decoration-spark">Go to my pay</Link>}
           <p className="text-sm text-ash">BNB Smart Chain testnet. Test tokens only.</p>
         </div>
       </aside>
 
       <div className="min-w-0">
-        <div className="sticky top-0 z-30 [view-transition-name:top-bar] flex items-center justify-between gap-3 bg-graphite/92 px-4 py-3 sm:px-8 lg:px-10 lg:pt-6">
+        <div className="sticky top-0 z-30 [view-transition-name:top-bar] flex items-center justify-between gap-3 top-bar px-4 pt-3 pb-5 sm:px-8 lg:px-10 lg:pt-6">
           <Link href="/" className="inline-flex min-h-11 items-center lg:hidden"><Wordmark /></Link>
           <span className="hidden lg:block" />
           <div className="flex items-center gap-2">
+            <ThemeToggle className="max-sm:hidden" />
             <RevealToggle />
             <AccountButton />
           </div>
@@ -85,7 +89,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <nav aria-label="Workspace" className="fixed inset-x-0 bottom-0 z-30 [view-transition-name:tab-bar] grid grid-cols-6 border-t border-line bg-graphite pb-[env(safe-area-inset-bottom)] lg:hidden">
         {active !== -1 && <span aria-hidden="true" className="absolute top-0 left-0 grid w-1/6 justify-center transition-transform duration-350 ease-firm" style={{ transform: `translateX(${active * 100}%)` }}><span className="lit-volt h-0.75 w-8 rounded-full" /></span>}
         {NAV.map((item) => (
-          <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className="relative flex min-h-16 flex-col items-center justify-center gap-1.5 text-xs font-medium text-ash transition-colors aria-[current=page]:text-volt">
+          <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className="relative flex min-h-16 flex-col items-center justify-center gap-1.5 text-xs font-medium text-ash transition-colors aria-[current=page]:text-spark">
             <svg viewBox="0 0 18 18" className="size-4.5" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={item.icon} /></svg>
             {item.short}
           </Link>

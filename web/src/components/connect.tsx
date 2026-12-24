@@ -9,6 +9,7 @@ import { useWorkspace } from "@/hooks/use-workspace";
 import { addressUrl, CHAIN_ID, FAUCET } from "@/lib/config";
 import { explainError } from "@/lib/errors";
 import { shortAddress } from "@/lib/format";
+import { ThemePicker, ThemeToggle } from "./theme";
 import { Button, ExternalLink } from "./ui/button";
 import { Art, type ArtName } from "./ui/art";
 import { Dialog } from "./ui/dialog";
@@ -36,7 +37,7 @@ export function ConnectDialog({ open, onClose }: { open: boolean; onClose: () =>
                   type="button"
                   disabled={isPending}
                   onClick={() => connect({ connector, chainId: CHAIN_ID }, { onSuccess: onClose })}
-                  className="flex min-h-15 w-full items-center gap-4 rounded-2xl border border-line px-4 text-left font-semibold transition-colors hover:border-volt disabled:opacity-60"
+                  className="flex min-h-15 w-full items-center gap-4 rounded-2xl border border-line px-4 text-left font-semibold transition-colors hover:border-spark disabled:opacity-60"
                 >
                   {connector.icon ? <Image src={connector.icon} alt="" width={28} height={28} unoptimized className="size-7 rounded" /> : <span className="size-7 rounded bg-pressed" />}
                   <span className="flex-1">{connector.name === "Injected" ? "Browser wallet" : connector.name}</span>
@@ -73,7 +74,10 @@ export function ConnectScreen({ title, art, tone, children }: { title: string; a
   return (
     <div className="relative isolate flex min-h-dvh flex-col overflow-hidden px-5 py-5 sm:px-10">
       <Light tone={tone} className="-z-10 opacity-75" />
-      <Link href="/" className="inline-flex min-h-11 items-center self-start text-xl"><Wordmark /></Link>
+      <div className="flex items-center justify-between gap-4">
+        <Link href="/" className="inline-flex min-h-11 items-center text-xl"><Wordmark /></Link>
+        <ThemeToggle />
+      </div>
       <main className="my-auto flex flex-col items-center py-8 text-center">
         <Art name={art} priority className="w-[min(20rem,38vh)]" sizes="320px" />
         <h1 className="type-wide wipe mt-4 text-[clamp(2.5rem,6.6vw,6rem)]">{title}</h1>
@@ -102,6 +106,8 @@ export function AccountButton() {
           <ExternalLink href={addressUrl(address)}>View on BscScan</ExternalLink>
           <ExternalLink href={FAUCET}>Get test BNB</ExternalLink>
         </div>
+        <p className="mt-7 mb-2 text-[0.9375rem] font-semibold">Appearance</p>
+        <ThemePicker name="account-theme" />
         <Button variant="secondary" className="mt-7" onClick={() => { setOpen(false); disconnect({}); }}>Disconnect</Button>
       </Dialog>
     </>

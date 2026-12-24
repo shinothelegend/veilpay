@@ -5,10 +5,11 @@ import { useReadContract } from "wagmi";
 import { useRevokePermits } from "@zama-fhe/react-sdk";
 import { useCreateOrganization } from "@/components/create-organization";
 import { useVaultName } from "@/components/shell";
+import { ThemePicker } from "@/components/theme";
 import { Button, ExternalLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { AddressLink, Field, Loading, Notice, PageHeader } from "@/components/ui/parts";
-import { useFigures } from "@/hooks/use-figures";
+import { useFigures, useIdleMinutes } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
 import { useAddressBook } from "@/hooks/use-payroll";
 import { useVault, useWorkspace } from "@/hooks/use-workspace";
@@ -53,6 +54,14 @@ export default function SettingsPage() {
 
       <Section title="Your decryption permit" text="A signature that lets this browser ask for the figures your wallet may read. It lasts one day.">
         <Permit />
+      </Section>
+
+      <Section title="Cover figures by themselves" text="For when you walk away with a payroll on screen. Revealing them again needs no new signature while your permit lasts.">
+        <CoverAfter />
+      </Section>
+
+      <Section title="Appearance" text="System follows your device.">
+        <ThemePicker name="settings-theme" />
       </Section>
 
       <Section title="Names on this device" text="Move your contributor names to another browser with a file. It holds names and addresses, and no amounts.">
@@ -172,6 +181,19 @@ function Permit() {
       }}>Remove permit</Button>
       <p role="status" className="mt-3 text-sm text-ash">{message ?? (open ? "Figures are revealed right now." : "Figures are covered right now.")}</p>
     </>
+  );
+}
+
+function CoverAfter() {
+  const [minutes, setMinutes] = useIdleMinutes();
+  return (
+    <label className="grid max-w-sm gap-2 text-[0.9375rem] font-semibold">
+      Without any activity
+      <select className="field text-base font-normal" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+        {[1, 5, 15].map((m) => <option key={m} value={m}>After {plural(m, "minute")}</option>)}
+        <option value={0}>Never</option>
+      </select>
+    </label>
   );
 }
 

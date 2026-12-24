@@ -86,7 +86,7 @@ export function FundDialog({ open, onClose }: DialogProps) {
             ["test", "New test USDC", "Mints free test USDC and shields it. The amount you shield is public, so it hints at the size of your treasury."],
             ["balance", "My cUSDC balance", isSet(balanceHandle) ? (typeof balance.value === "bigint" ? `You hold ${formatMoney(balance.value)} cUSDC.` : "Already shielded, so no amount becomes public.") : balanceHandle === undefined ? "Looking up your balance." : "This wallet holds no cUSDC yet."],
           ] as const).map(([key, title, text]) => (
-            <label key={key} className="flex cursor-pointer gap-4 rounded-control border border-line p-4 has-checked:border-volt has-disabled:cursor-not-allowed has-disabled:opacity-55">
+            <label key={key} className="flex cursor-pointer gap-4 rounded-control border border-line p-4 has-checked:border-spark has-disabled:cursor-not-allowed has-disabled:opacity-55">
               <input type="radio" name="source" className="mt-1 size-4 accent-volt" checked={source === key} onChange={() => setSource(key)} disabled={key === "balance" && !isSet(balanceHandle)} />
               <span><span className="block font-semibold">{title}</span><span className="mt-0.5 block text-sm text-ash">{text}</span></span>
             </label>
@@ -161,7 +161,7 @@ export function BudgetDialog({ open, onClose }: DialogProps) {
           <p className="text-sm text-flame">This cycle has already spent {formatMoney(spent.value)}. With this limit, no payroll passes until you start a new cycle.</p>
         )}
         {!isFirst && (
-          <label className="flex cursor-pointer gap-4 rounded-control border border-line p-4 has-checked:border-volt">
+          <label className="flex cursor-pointer gap-4 rounded-control border border-line p-4 has-checked:border-spark">
             <input type="checkbox" className="mt-1 size-4 accent-volt" checked={newCycle} onChange={(e) => setNewCycle(e.target.checked)} />
             <span><span className="block font-semibold">Start a new cycle</span><span className="mt-0.5 block text-sm text-ash">Resets what counts as spent to zero, for example at the start of a month.</span></span>
           </label>

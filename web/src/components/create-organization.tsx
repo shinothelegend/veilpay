@@ -64,7 +64,7 @@ export function CreateOrganization() {
             Your organization gets its own contract on BNB testnet. It holds your payroll funds and checks every payroll against your encrypted limit. Nobody at VEILPAY has a key to it.
           </p>
         </div>
-        <form onSubmit={submit} className="grid gap-6 rounded-panel bg-graphite p-6 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.7)] sm:p-9">
+        <form onSubmit={submit} className="grid gap-6 rounded-panel bg-graphite p-6 shadow-[0_24px_60px_-20px_var(--color-shade)] sm:p-9">
           <Field id="org-name" label="Organization name" hint="Saved in this browser only. It never goes on chain.">
             <input id="org-name" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Northwind Studio" maxLength={60} autoComplete="organization" />
           </Field>
@@ -74,7 +74,7 @@ export function CreateOrganization() {
           </p>
           {employers.length > 0 && (
             <p className="border-t border-line pt-6">
-              This wallet is on a payroll. <Link href="/pay" className="font-semibold underline decoration-volt underline-offset-4">Go to my pay</Link>
+              This wallet is on a payroll. <Link href="/pay" className="font-semibold underline decoration-spark underline-offset-4">Go to my pay</Link>
             </p>
           )}
         </form>

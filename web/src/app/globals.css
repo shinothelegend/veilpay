@@ -1,15 +1,27 @@
 @import "tailwindcss";
 
 @theme {
+  /* These never turn: ink on bright light, paper on dark. */
+  --color-ink: #131517;
+  --color-paper: #eeefea;
+  --color-sheet: #eeefea;
+
+  /* These turn with the theme. Dark is written here, light below. */
   --color-graphite: #131517;
   --color-raised: #1b1e21;
   --color-pressed: #24282c;
   --color-line: #30353a;
+  --color-shade: rgb(0 0 0 / 0.7);
   --color-edge: #6d757c;
   --color-bone: #eeefea;
   --color-ash: #a3aab0;
+  --color-mist: #d3d8db;
+  --color-spark: #f5f024;
+  --color-mark: #f5f024;
+  --color-faint: #858d94;
+  --color-sheen: #3a444b;
   --color-volt: #f5f024;
-  --color-volt-deep: #dcd70a;
+  --color-bar: #f5e024;
   --color-ice: #a8d8f0;
   --color-ice-dim: #2b3b45;
   --color-flame: #ff8266;
@@ -22,11 +34,34 @@
   --ease-firm: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Daylight: the same glass over a pale, cool page. Yellow stays a light, so words and lines take a darker tone of it. */
+[data-theme="light"] {
+  --color-sheet: #fcfdfd;
+  --color-graphite: #e8eef0;
+  --color-raised: #fafcfc;
+  --color-pressed: #dbe3e6;
+  --color-line: #cdd6da;
+  --color-shade: rgb(52 78 92 / 0.34);
+  --color-edge: #747e85;
+  --color-bone: #131517;
+  --color-ash: #4f585e;
+  --color-mist: #333b41;
+  --color-spark: #6d5f00;
+  --color-mark: #131517;
+  --color-bar: #cb7600;
+  --color-faint: #5b646b;
+  --color-sheen: #f3f7f8;
+  --color-ice: #1f658a;
+  --color-ice-dim: #bcd6e2;
+  --color-flame: #b52f12;
+}
+
 @layer base {
   html {
     background: var(--color-graphite);
     color: var(--color-bone);
     color-scheme: dark;
+    &[data-theme="light"] { color-scheme: light; }
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
     /* Clears the sticky top bar, for page changes, links and keyboard focus. */
@@ -42,14 +77,15 @@
   }
   button, summary, label[for], select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; border-radius: 3px; }
-  .on-volt :focus-visible { outline-color: var(--color-graphite); }
-  ::selection { background: var(--color-volt); color: var(--color-graphite); }
+  :focus-visible { outline: 2px solid var(--color-spark); outline-offset: 3px; border-radius: 3px; }
+  .on-volt :focus-visible { outline-color: var(--color-ink); }
+  ::selection { background: var(--color-volt); color: var(--color-ink); }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
   dialog { color: inherit; }
   dialog, .scrolls { overscroll-behavior: contain; }
   dialog::backdrop { background: rgb(8 9 10 / 0.72); }
+  [data-theme="light"] dialog::backdrop { background: rgb(35 48 56 / 0.5); }
 }
 
 /* The width axis carries the brand: sealed things are narrow, opened things are wide. */
@@ -67,9 +103,9 @@
   border-radius: var(--radius-control);
   color: var(--color-bone);
   transition: border-color 150ms;
-  &::placeholder { color: #858d94; }
+  &::placeholder { color: var(--color-faint); }
   &:hover { border-color: var(--color-ash); }
-  &:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 0; border-color: transparent; }
+  &:focus-visible { outline: 2px solid var(--color-spark); outline-offset: 0; border-color: transparent; }
   &[aria-invalid="true"] { border-color: var(--color-flame); }
 }
 
@@ -79,7 +115,7 @@
 @keyframes fill-in { from { opacity: 0.45; } to { opacity: 1; } }
 /* One band of light passes behind all placeholders at once, because the gradient is fixed to the window and not to each bar. */
 @layer components {
-.skeleton { display: block; border-radius: 6px; background: linear-gradient(105deg, var(--color-pressed) 42%, #3a444b 50%, var(--color-pressed) 58%) fixed 0 0 / 220vw 100%; animation: sheen 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.skeleton { display: block; border-radius: 6px; background: linear-gradient(105deg, var(--color-pressed) 42%, var(--color-sheen) 50%, var(--color-pressed) 58%) fixed 0 0 / 220vw 100%; animation: sheen 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
 }
 .waiting { animation: fill-in 0.9s ease-in-out infinite alternate; }
 @keyframes sheen { from { background-position: 160vw 0; } to { background-position: -60vw 0; } }
@@ -96,15 +132,31 @@
   @media (width >= 40rem) { padding-inline: 1.75rem; }
   & > :last-child { border-bottom-width: 0; }
 }
-@utility lit-volt { background: radial-gradient(60% 80% at 100% 100%, rgb(255 98 52 / 0.85), transparent 70%), radial-gradient(50% 70% at 0% 0%, #fdf98a, transparent 70%), linear-gradient(102deg, var(--color-volt) 8%, #ffd21c 46%, var(--color-amber) 74%, #ff8d3a 100%); color: var(--color-graphite); }
-@utility lit-ember { background: radial-gradient(70% 90% at 100% 100%, #ff4a26, transparent 72%), radial-gradient(60% 80% at 0% 0%, #ffd257, transparent 70%), linear-gradient(102deg, var(--color-amber) 0%, #ff8a4a 38%, var(--color-ember) 100%); color: var(--color-graphite); }
-@utility lit-ice { background: radial-gradient(70% 90% at 100% 100%, #4fa6d8, transparent 74%), radial-gradient(60% 70% at 0% 100%, #f1f6cf, transparent 70%), linear-gradient(102deg, #d9f0fb 0%, var(--color-ice) 46%, #74bde6 100%); color: var(--color-graphite); }
+@layer components {
+  .rows > li { animation: rise 520ms var(--ease-firm) backwards; }
+  .rows > li:nth-child(2) { animation-delay: 45ms; }
+  .rows > li:nth-child(3) { animation-delay: 90ms; }
+  .rows > li:nth-child(4) { animation-delay: 135ms; }
+  .rows > li:nth-child(5) { animation-delay: 180ms; }
+  .rows > li:nth-child(n + 6) { animation-delay: 225ms; }
+  .rows > li.group { isolation: isolate; }
+  .rows > li.group::before { content: ""; position: absolute; z-index: -1; inset: 4px -0.875rem; border-radius: 18px; background: linear-gradient(90deg, var(--color-pressed), color-mix(in srgb, var(--color-pressed) 30%, transparent)); opacity: 0; scale: 0.985 1; transition: opacity 200ms, scale 320ms var(--ease-firm); }
+  @media (hover: hover) { .rows > li.group:hover::before { opacity: 1; scale: 1; } }
+
+  /* The main button is lit from its right edge. Under the pointer the light runs across it. */
+  .btn-lit { background: linear-gradient(100deg, var(--color-volt) 0%, var(--color-volt) 42%, #ffc928 58%, #ff9440 78%, var(--color-ember) 100%) 0 0 / 260% 100%; transition: background-position 600ms var(--ease-firm), transform 150ms, box-shadow 400ms; }
+  @media (hover: hover) { .btn-lit:not(:disabled):hover { background-position: 82% 0; box-shadow: 0 10px 34px -12px rgb(255 160 40 / 0.75); } }
+  .btn-lit:disabled { background: var(--color-pressed); }
+}
+@utility lit-volt { background: radial-gradient(60% 80% at 100% 100%, rgb(255 98 52 / 0.85), transparent 70%), radial-gradient(50% 70% at 0% 0%, #fdf98a, transparent 70%), linear-gradient(102deg, var(--color-volt) 8%, #ffd21c 46%, var(--color-amber) 74%, #ff8d3a 100%); color: var(--color-ink); }
+@utility lit-ember { background: radial-gradient(70% 90% at 100% 100%, #ff4a26, transparent 72%), radial-gradient(60% 80% at 0% 0%, #ffd257, transparent 70%), linear-gradient(102deg, var(--color-amber) 0%, #ff8a4a 38%, var(--color-ember) 100%); color: var(--color-ink); }
+@utility lit-ice { background: radial-gradient(70% 90% at 100% 100%, #4fa6d8, transparent 74%), radial-gradient(60% 70% at 0% 100%, #f1f6cf, transparent 70%), linear-gradient(102deg, #d9f0fb 0%, #a8d8f0 46%, #74bde6 100%); color: var(--color-ink); }
 @utility lit-bone {
   background:
     radial-gradient(46rem 26rem at 12% 0%, rgb(168 216 240 / 0.95), transparent 72%),
     radial-gradient(40rem 34rem at 104% 74%, rgb(255 190 60 / 0.75), transparent 70%),
-    var(--color-bone);
-  color: var(--color-graphite);
+    var(--color-sheet);
+  color: var(--color-ink);
 }
 
 .light { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
@@ -116,11 +168,29 @@
 .light > i[data-tone="ice"] { background: radial-gradient(34% 40% at 88% 92%, #cfeefb 0%, transparent 78%), radial-gradient(66% 80% at 84% 98%, #8fcdee 0%, rgb(76 156 202 / 0.72) 36%, rgb(35 82 108 / 0.42) 64%, transparent 88%); }
 .light > i[data-tone="volt"] { background: radial-gradient(30% 52% at 98% 96%, #ff6a3d 0%, rgb(255 106 61 / 0) 80%), radial-gradient(68% 82% at 82% 100%, #fbf02a 0%, rgb(255 184 28 / 0.8) 34%, rgb(140 78 14 / 0.42) 64%, transparent 88%); }
 .light > i[data-tone="ember"] { background: radial-gradient(66% 80% at 84% 100%, #ffb14a 0%, rgb(255 92 48 / 0.82) 34%, rgb(130 34 18 / 0.45) 64%, transparent 88%); }
+[data-theme="light"] {
+  & .light > i[data-tone="ice"] { background: radial-gradient(34% 40% at 88% 92%, #7cc9f0 0%, transparent 78%), radial-gradient(70% 84% at 84% 98%, #96d5f5 0%, rgb(158 216 245 / 0.72) 38%, rgb(196 231 248 / 0.4) 66%, transparent 90%); }
+  & .light > i[data-tone="volt"] { background: radial-gradient(30% 52% at 98% 96%, #ff8f5c 0%, rgb(255 143 92 / 0) 80%), radial-gradient(70% 84% at 82% 100%, #fbf02a 0%, rgb(255 214 74 / 0.8) 36%, rgb(255 233 158 / 0.42) 66%, transparent 90%); }
+  & .light > i[data-tone="ember"] { background: radial-gradient(68% 82% at 84% 100%, #ffb14a 0%, rgb(255 128 88 / 0.8) 36%, rgb(255 190 168 / 0.45) 66%, transparent 90%); }
+}
+/* The light leans a little towards the pointer. Light.tsx sets the two numbers, from -1 to 1. */
+.light { --lean-x: 0; --lean-y: 0; }
+.light > i { translate: calc(var(--lean-x) * 7%) calc(var(--lean-y) * 6%); transition: opacity 900ms ease, translate 900ms var(--ease-firm); }
 .light::after, .grain::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @keyframes light-drift { from { transform: translate3d(-2.5%, 1.5%, 0) scale(1); } to { transform: translate3d(3.5%, -2.5%, 0) scale(1.09); } }
+
+.ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.ambient > i { position: absolute; inset: 0; opacity: 0; transition: opacity 1200ms ease; }
+.ambient > i[data-on="true"] { opacity: 1; }
+.ambient > i:first-child { background: radial-gradient(62rem 30rem at 88% -9rem, rgb(76 156 202 / 0.34), transparent 72%), radial-gradient(40rem 34rem at -8rem 104%, rgb(76 156 202 / 0.2), transparent 72%); }
+.ambient > i:last-child { background: radial-gradient(62rem 30rem at 88% -9rem, rgb(255 168 32 / 0.3), transparent 72%), radial-gradient(40rem 34rem at -8rem 104%, rgb(255 106 61 / 0.2), transparent 72%); }
+[data-theme="light"] .ambient > i:first-child { background: radial-gradient(62rem 32rem at 88% -9rem, rgb(120 201 240 / 0.62), transparent 72%), radial-gradient(40rem 34rem at -8rem 104%, rgb(140 212 245 / 0.5), transparent 72%); }
+[data-theme="light"] .ambient > i:last-child { background: radial-gradient(62rem 32rem at 88% -9rem, rgb(255 214 74 / 0.6), transparent 72%), radial-gradient(40rem 34rem at -8rem 104%, rgb(255 170 120 / 0.42), transparent 72%); }
+/* The bar at the top lets that light through, and still hides what scrolls under it. */
+.top-bar::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--color-graphite) 78%, transparent) 60%, transparent); mask-image: linear-gradient(#000 72%, transparent); backdrop-filter: blur(14px); }
 
 /* One entrance per page: the headline wipes open like a figure being revealed. */
 @keyframes wipe { from { clip-path: inset(-0.1em 100% -0.2em 0); } to { clip-path: inset(-0.1em -0.1em -0.2em 0); } }
@@ -138,8 +208,43 @@
 .flood > :nth-child(2) { animation-delay: 340ms; }
 .flood > :nth-child(3) { animation-delay: 460ms; }
 
-.veil-range:focus-visible + .veil-focus { outline: 2px solid var(--color-volt); }
+.veil-range:focus-visible + .veil-focus { outline: 2px solid var(--color-spark); }
 .veil-range::-webkit-slider-thumb { width: 44px; height: 400px; }
+
+/*
+ * The veil: fluted glass that opens from left to right. One number moves it, from 0% (shut) to 130% (open).
+ * Behind the edge it is solid, at the edge it stands in ribs. Used by the theme switch, the way into the app and the journey.
+ */
+@property --veil { syntax: "<percentage>"; inherits: false; initial-value: 130%; }
+@utility veiled {
+  mask-image: linear-gradient(90deg, #000 calc(var(--veil) - 30%), transparent calc(var(--veil) - 22%)), repeating-linear-gradient(90deg, #000 0 11px, transparent 13px 24px, #000 26px), linear-gradient(90deg, #000 calc(var(--veil) - 14%), transparent var(--veil));
+  mask-composite: add, intersect;
+}
+@keyframes unveil { from { --veil: 0%; } to { --veil: 130%; } }
+
+/* Tied to the scroll position, so your hand moves them. Browsers without scroll timelines show the finished state. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-leave { animation: hero-leave linear both; animation-timeline: scroll(); animation-range: 0 85vh; }
+    .arrive { animation: arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
+    .part-left { animation: part-left linear both; animation-timeline: view(); animation-range: entry 10% cover 48%; }
+    .part-right { animation: part-right linear both; animation-timeline: view(); animation-range: entry 10% cover 48%; }
+    .lift-left { animation: lift-left linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+    .lift-right { animation: lift-right linear both; animation-timeline: view(); animation-range: entry 0% cover 52%; }
+    .float.turn { animation: float 4.5s ease-in-out infinite alternate, turn linear both; animation-timeline: auto, view(); animation-range: normal, cover; }
+    .sunrise { animation: sunrise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    .widen { animation: widen linear both; animation-timeline: view(); animation-range: entry 0% cover 48%; }
+  }
+}
+@keyframes hero-leave { to { transform: translateY(-9vh) scale(0.86); opacity: 0; } }
+@keyframes arrive { from { transform: scale(0.8); border-radius: 5rem; } to { transform: none; border-radius: 0; } }
+@keyframes part-left { from { transform: translateX(min(50%, 22rem)) scale(0.92); } }
+@keyframes part-right { from { transform: translateX(75%) rotate(7deg); } }
+@keyframes lift-left { from { transform: translateY(9rem) rotate(-4deg) scale(0.94); } }
+@keyframes lift-right { from { transform: translateY(17rem) rotate(5deg) scale(0.94); } }
+@keyframes turn { from { rotate: -38deg; } to { rotate: 34deg; } }
+@keyframes sunrise { from { transform: translateY(38%); } }
+@keyframes widen { from { font-stretch: 62%; letter-spacing: 0.01em; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -147,7 +252,8 @@
 }
 
 /* The footer: the same light as the hero, at the end of the day. */
-.dawn { background: radial-gradient(130% 92% at 50% 118%, #ffe04a 0%, #ffc22a 26%, #ff8a35 44%, #d9481f 58%, rgb(110 28 16 / 0.8) 72%, transparent 90%), var(--color-graphite); }
+.dawn { background: radial-gradient(130% 92% at 50% 118%, #ffe04a 0%, #ffc22a 26%, #ff8a35 44%, #d9481f 58%, rgb(110 28 16 / 0.8) 72%, transparent 90%); }
+[data-theme="light"] .dawn { background: radial-gradient(130% 92% at 50% 118%, #ffe628 0%, #ffcb2e 28%, #ffa04e 46%, #ffb891 60%, rgb(255 214 196 / 0.7) 74%, transparent 90%); }
 
 /* Dialogs rise, and leave the way they came. On a phone they are a sheet from the bottom edge. */
 .sheet {
@@ -166,22 +272,34 @@
 ::view-transition-group(root) { animation: none; }
 ::view-transition-old(root) { display: none; }
 ::view-transition-new(root) { animation: none; }
-::view-transition-old(.page) { animation: page-out 110ms ease both; }
-::view-transition-new(.page) { animation: page-in 300ms var(--ease-firm) 50ms both; }
+::view-transition-old(.page) { animation: page-out 170ms ease-in both; }
+::view-transition-new(.page) { animation: page-in 560ms var(--ease-firm) 90ms both; }
+/* Between the landing page and the app, the new page is unveiled over the old one. */
+::view-transition-group(.veil) { animation: none; }
+::view-transition-image-pair(.veil) { isolation: auto; }
+::view-transition-old(.veil) { animation: veil-out 760ms ease both; }
+::view-transition-new(.veil) { @apply veiled; animation: unveil 760ms cubic-bezier(0.5, 0, 0.2, 1) both; mix-blend-mode: normal; }
+::view-transition-group(.veil):only-child { z-index: 1; }
 /* Both ends show the same words, so only the new one is drawn, at the size of the moment. Two would ghost. */
 ::view-transition-old(.morph) { display: none; }
 ::view-transition-new(.morph) { animation: none; width: 100%; height: 100%; object-fit: contain; object-position: left center; }
-::view-transition-group(.morph) { animation-duration: 340ms; animation-timing-function: var(--ease-firm); z-index: 2; }
+::view-transition-group(.morph) { animation-duration: 460ms; animation-timing-function: var(--ease-firm); z-index: 2; }
 /* The bars are lifted above the page and swap at once. Only the marker inside them moves. */
 ::view-transition-group(top-bar), ::view-transition-group(tab-bar), ::view-transition-group(operation-tray) { z-index: 3; animation: none; }
 ::view-transition-old(top-bar), ::view-transition-old(tab-bar), ::view-transition-old(operation-tray) { display: none; }
 ::view-transition-new(top-bar), ::view-transition-new(tab-bar), ::view-transition-new(operation-tray) { animation: none; }
-@keyframes page-out { to { opacity: 0; } }
-@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes page-out { to { opacity: 0; transform: translateY(-14px) scale(0.99); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(44px) scale(0.985); } }
+@keyframes veil-out { to { filter: brightness(0.55); } }
+
+/* The theme switch: the whole window is one picture, and the other theme is drawn across it. */
+[data-switching] * { view-transition-name: none !important; }
+[data-switching]::view-transition-old(root) { display: block; animation: none; mix-blend-mode: normal; }
+[data-switching]::view-transition-new(root) { @apply veiled; animation: unveil 900ms cubic-bezier(0.5, 0, 0.2, 1) both; mix-blend-mode: normal; }
 
 /* A payslip is paper: ink on light, also when printed. */
-.slip-figure > *, .slip-figure .text-ice { color: var(--color-graphite); }
-.slip-mark rect { fill: var(--color-graphite); }
+.slip-figure > *, .slip-figure .text-ice { color: var(--color-ink); }
+.slip-mark { --color-mark: var(--color-ink); }
 @media print {
   @page { margin: 16mm; }
   html, body { background: #fff; color: #000; color-scheme: light; }

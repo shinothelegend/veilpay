@@ -7,14 +7,15 @@ import { useVaultName } from "@/components/shell";
 import { BudgetDialog, FundDialog, WithdrawDialog } from "@/components/treasury-dialogs";
 import { Art } from "@/components/ui/art";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { CostChart } from "@/components/ui/cost-chart";
 import { Figure } from "@/components/ui/figure";
 import { Light } from "@/components/ui/light";
 import { Empty, Loading, Notice } from "@/components/ui/parts";
 import { Seal } from "@/components/ui/seal";
-import { useFigure } from "@/hooks/use-figures";
+import { useFigure, useFigureList } from "@/hooks/use-figures";
 import { RECENT, useBatches, useRoster } from "@/hooks/use-payroll";
 import { isSet, useVault } from "@/hooks/use-workspace";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, formatTime } from "@/lib/format";
 
 export default function OverviewPage() {
   const vault = useVault();
@@ -80,6 +81,8 @@ export default function OverviewPage() {
         </section>
       )}
 
+      {isOwner && vault.batchCount > 1 && <PayrollCosts />}
+
       <section aria-labelledby="recent-heading" className="mt-16">
         <div className="mb-5 flex items-baseline justify-between gap-6">
           <h2 id="recent-heading" className="type-title text-2xl">Recent payrolls</h2>
@@ -96,6 +99,20 @@ export default function OverviewPage() {
       <BudgetDialog open={dialog === "budget"} onClose={close} />
     </>
   );
+}
+
+/** What the last payrolls cost, for the owner. A payroll that failed its check at payment counts as zero. */
+function PayrollCosts() {
+  const vault = useVault();
+  const { batches } = useBatches(vault.address, vault.batchCount, 12);
+  const executed = batches.filter((b) => b.status === "executed").toReversed();
+  const values = useFigureList(executed.flatMap((b) => [{ handle: b.total, contract: vault.address }, { handle: b.verdict.approved, contract: vault.address }]));
+  if (executed.length < 2) return null;
+  const costs = executed.map((b, i) => {
+    const total = values[i * 2], approved = values[i * 2 + 1];
+    return { id: String(b.id), name: `Payroll ${b.id + 1}`, when: formatTime(b.closedAt), href: `/app/payroll/${b.id}`, value: approved === false ? 0n : approved === true && typeof total === "bigint" ? total : null };
+  });
+  return <section className="mt-4"><CostChart title="What payroll cost" total={`cUSDC in the last ${executed.length} payrolls`} costs={costs} seal={executed.at(-1)!.total} /></section>;
 }
 
 function BudgetPanel({ onEdit }: { onEdit?: () => void }) {

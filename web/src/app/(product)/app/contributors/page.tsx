@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { AddressLink, Empty, Field, Loading, PageHeader } from "@/components/ui/parts";
+import { AddressMark } from "@/components/ui/mark";
 import { useOperations } from "@/hooks/use-operations";
 import { useAddressBook, useRoster, type Contributor } from "@/hooks/use-payroll";
 import { useVault } from "@/hooks/use-workspace";
@@ -34,7 +35,8 @@ export default function ContributorsPage() {
   const list = (people: Contributor[]) => (
     <ul className="rows">
       {people.map((c) => (
-        <li key={c.address} className="grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-5 border-b border-line py-3">
+        <li key={c.address} className="grid min-h-18 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-b border-line py-3">
+          <AddressMark address={c.address} className={c.active ? "" : "opacity-40 grayscale"} />
           <div className="min-w-0">
             <p className={`truncate font-semibold ${c.active ? "" : "text-ash"}`}>{nameOf(c.address) ?? <AddressLink address={c.address} />}</p>
             <p className="text-sm text-ash">{nameOf(c.address) && <><AddressLink address={c.address} /><span className="max-sm:hidden">, </span></>}<span className={nameOf(c.address) ? "max-sm:hidden" : ""}>added {formatTime(c.addedAt)}</span></p>

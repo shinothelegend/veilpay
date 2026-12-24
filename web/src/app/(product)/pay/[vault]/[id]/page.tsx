@@ -52,7 +52,7 @@ function Slip({ vault, batch, payment, account }: ReturnType<typeof usePayslips>
         <p className="mt-14 font-medium sm:mt-20">Paid to you</p>
         <p className="flex min-h-[1.2em] flex-wrap items-baseline gap-x-4 text-[clamp(2.75rem,9vw,6.5rem)] leading-none"><Figure handle={payment.paid} contract={vault} className="type-wide! slip-figure" /><span className="text-xl font-medium">cUSDC</span></p>
         {isOpen && paid.value === 0n && <p className="mt-3 max-w-md font-medium">Nothing was paid. This payroll did not pass its budget check.</p>}
-        <dl className="mt-12 grid border-t border-graphite/25 text-[0.9375rem]">
+        <dl className="mt-12 grid border-t border-ink/25 text-[0.9375rem]">
           <Row label="Paid to" value={account} />
           <Row label="Paid by contract" value={vault} />
           <Row label="Payroll" value={String(batch.id + 1)} />
@@ -73,7 +73,7 @@ function Slip({ vault, batch, payment, account }: ReturnType<typeof usePayslips>
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="grid gap-x-6 gap-y-0.5 border-b border-graphite/25 py-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
+    <div className="grid gap-x-6 gap-y-0.5 border-b border-ink/25 py-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
       <dt className="font-medium">{label}</dt>
       <dd className="type-narrow break-all max-sm:text-sm">{value}</dd>
     </div>

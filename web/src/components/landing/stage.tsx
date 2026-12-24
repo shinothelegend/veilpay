@@ -1,7 +1,7 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { useStill } from "@/hooks/use-still";
 import { ButtonLink } from "../ui/button";
 import { EXAMPLE, money } from "./example";
 import { LENS, SCENE, VERTEX } from "./stage-shader";
@@ -11,7 +11,7 @@ const REST = 52;
 
 /** The hero. An example payroll runs behind fluted glass, and the glass turns every figure into a seal. */
 export function Stage() {
-  const still = useReducedMotion();
+  const still = useStill();
   const [paused, setPaused] = useState(false);
   const [value, setValue] = useState(REST);
   const [failed, setFailed] = useState(false);
@@ -39,13 +39,15 @@ export function Stage() {
     <section ref={root} aria-labelledby="hero" className="relative isolate -mt-20 flex min-h-[max(100dvh,41rem)] flex-col overflow-hidden pt-20" style={{ "--split": `${REST}%` } as React.CSSProperties}>
       <canvas ref={canvas} aria-hidden="true" className={`absolute inset-0 -z-10 h-full w-full ${failed ? "hidden" : ""}`} />
       <div className="flex flex-1 flex-col items-center justify-center px-5 pt-6 pb-6 text-center">
+        <div className="hero-leave">
         <h1 id="hero" className="type-wide text-[clamp(2.375rem,6.4vw,6.25rem)]">
           <span className="wipe block sm:inline-block">Your payroll. <span className="max-sm:block">Your numbers.</span></span>
           <span className="wipe block" style={{ "--delay": "160ms" } as React.CSSProperties}>Nobody else&apos;s.</span>
         </h1>
-        <p className="rise mt-6 max-w-[34rem] text-lg text-[#c3c9cd] sm:text-xl" style={{ "--delay": "420ms" } as React.CSSProperties}>
+        <p className="rise mx-auto mt-6 max-w-[34rem] text-lg text-mist sm:text-xl" style={{ "--delay": "420ms" } as React.CSSProperties}>
           Confidential payroll on BNB Chain. Amounts stay encrypted, even while the contract checks them.
         </p>
+        </div>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <ButtonLink href="/app#connect" className="min-h-14 px-8 text-lg!">Connect wallet</ButtonLink>
           <span ref={glassLink} className="inline-flex rounded-full p-1">
@@ -64,16 +66,16 @@ export function Stage() {
               aria-label="Move the glass across the payroll" aria-valuetext={`${value} percent of the payroll is readable`}
               className="veil-range absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
             />
-            <span aria-hidden="true" className="veil-handle pointer-events-none absolute top-1/2 grid h-24 w-12 -translate-1/2 place-items-center rounded-full text-graphite" style={{ left: "var(--split)" }}>
-              <svg viewBox="0 0 20 16" className="box-content w-5 rounded-full bg-bone px-1.5 py-2" fill="none" stroke="currentColor" strokeWidth="2.25"><path d="M6 3L1.500 8 6 13M14 3l4.500 5L14 13" /></svg>
+            <span aria-hidden="true" className="veil-handle pointer-events-none absolute top-1/2 grid h-24 w-12 -translate-1/2 place-items-center rounded-full text-ink" style={{ left: "var(--split)" }}>
+              <svg viewBox="0 0 20 16" className="box-content w-5 rounded-full bg-paper px-1.5 py-2" fill="none" stroke="currentColor" strokeWidth="2.25"><path d="M6 3L1.500 8 6 13M14 3l4.500 5L14 13" /></svg>
             </span>
           </div>
-          <div className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 px-5 pb-4 font-semibold text-graphite sm:px-10">
+          <div className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 px-5 pb-4 font-semibold text-ink sm:px-10">
             <span>What you see</span>
             <span className="flex items-center justify-center gap-1.5 font-medium max-sm:order-first max-sm:basis-full">
               Example payroll
               {!still && (
-                <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play the animation" : "Pause the animation"} className="grid size-11 place-items-center rounded-full transition-colors hover:bg-graphite/10 focus-visible:outline-graphite!">
+                <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play the animation" : "Pause the animation"} className="grid size-11 place-items-center rounded-full transition-colors hover:bg-ink/10 focus-visible:outline-ink!">
                   <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true"><path d={paused ? "M4 2l10 6-10 6z" : "M3 2h3.500v12H3zM9.500 2H13v12H9.500z"} /></svg>
                 </button>
               )}
@@ -85,6 +87,8 @@ export function Stage() {
     </section>
   );
 }
+
+const daylight = () => (document.documentElement.dataset.theme === "light" ? 1 : 0);
 
 interface Parts {
   root: HTMLElement; canvas: HTMLCanvasElement; band: HTMLElement; link: HTMLElement;
@@ -138,7 +142,7 @@ function start({ root, canvas, band, link, live, still, onFail }: Parts): () => 
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0);
   };
 
-  let split = still ? live.target : 100, clock = 4, scroll = 0, press = 0, last = 0, request = 0, visible = true;
+  let split = still ? live.target : 100, day = daylight(), clock = 4, scroll = 0, press = 0, last = 0, request = 0, visible = true;
   const draw = (now: number) => {
     request = 0;
     // Thirty frames a second look the same here, and halve the work for the graphics card.
@@ -146,14 +150,17 @@ function start({ root, canvas, band, link, live, still, onFail }: Parts): () => 
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
     last = now;
     if (live.moving) { clock += dt; scroll += dt * Math.min(46, width * 0.05); }
-    split += (live.target - split) * (still ? 1 : 1 - Math.exp(-dt * (live.pressed ? 18 : 3.4)));
+    // Leaving the hero by scrolling draws the glass over the whole payroll.
+    const away = still ? 0 : Math.min(1, Math.max(0, window.scrollY / (height * 0.62)));
+    split += (live.target + (2 - live.target) * away - split) * (still ? 1 : 1 - Math.exp(-dt * (live.pressed ? 18 : 3.4 + away * 9)));
+    day += (daylight() - day) * (still ? 1 : 1 - Math.exp(-dt * 7));
     press += ((live.pressed ? 1 : 0) - press) * (1 - Math.exp(-dt * 12));
     root.style.setProperty("--split", `${split.toFixed(3)}%`);
     const x = (split / 100) * width;
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.useProgram(scene.program); gl.bindTexture(gl.TEXTURE_2D, tape);
-    gl.uniform2f(scene.at("size"), width, height); gl.uniform1f(scene.at("ratio"), ratio); gl.uniform1f(scene.at("clock"), clock);
+    gl.uniform2f(scene.at("size"), width, height); gl.uniform1f(scene.at("ratio"), ratio); gl.uniform1f(scene.at("clock"), clock); gl.uniform1f(scene.at("day"), day);
     gl.uniform1f(scene.at("split"), x); gl.uniform1f(scene.at("rib"), width < 640 ? 13 : 21);
     gl.uniform4f(scene.at("band"), bandY, bandH, bandH * aspect, scroll);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -171,6 +178,12 @@ function start({ root, canvas, band, link, live, still, onFail }: Parts): () => 
   // Without motion nothing repaints by itself, so a moved glass asks for a frame.
   const nudge = () => next();
   const lost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(request); onFail(); };
+  const theme = new MutationObserver(() => {
+    // While the switch wipes across the page, the new picture must be finished from its first frame.
+    if ("switching" in document.documentElement.dataset) day = daylight();
+    next();
+  });
+  theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
   band.addEventListener("input", nudge);
   canvas.addEventListener("webglcontextlost", lost);
   let stopped = false;
@@ -178,7 +191,7 @@ function start({ root, canvas, band, link, live, still, onFail }: Parts): () => 
 
   return () => {
     stopped = true;
-    cancelAnimationFrame(request); resize.disconnect(); view.disconnect();
+    cancelAnimationFrame(request); resize.disconnect(); view.disconnect(); theme.disconnect();
     band.removeEventListener("input", nudge); canvas.removeEventListener("webglcontextlost", lost);
   };
 }

@@ -10,6 +10,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Light } from "@/components/ui/light";
 import { Dialog } from "@/components/ui/dialog";
 import { Empty, Field, Loading, Notice, PageHeader } from "@/components/ui/parts";
+import { AddressMark } from "@/components/ui/mark";
 import { useFigure, useFigures, useReadAmounts } from "@/hooks/use-figures";
 import { useOperations } from "@/hooks/use-operations";
 import { useAddressBook, useBatches, useRoster } from "@/hooks/use-payroll";
@@ -131,10 +132,11 @@ export default function NewPayrollPage() {
             const bad = value.trim() !== "" && parseMoney(value) === null;
             const name = nameOf(c.address);
             return (
-              <li key={c.address} className="grid grid-cols-[minmax(0,1fr)_minmax(9rem,12rem)] items-center gap-5 border-b border-line py-3.5">
-                <label htmlFor={`pay-${c.address}`} className="min-w-0 cursor-text">
-                  <span className="block truncate font-semibold">{name ?? shortAddress(c.address)}</span>
-                  {name && <span className="type-narrow text-sm text-ash">{shortAddress(c.address)}</span>}
+              <li key={c.address} className="grid grid-cols-[minmax(0,1fr)_8.5rem] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_12rem] sm:gap-5 border-b border-line py-3.5">
+                <label htmlFor={`pay-${c.address}`} className="flex min-w-0 cursor-text items-center gap-4">
+                  <AddressMark address={c.address} className="max-sm:hidden" />
+                  <span className="min-w-0"><span className="block truncate font-semibold">{name ?? shortAddress(c.address)}</span>
+                  {name && <span className="type-narrow text-sm text-ash">{shortAddress(c.address)}</span>}</span>
                 </label>
                 <div>
                   <input
@@ -159,7 +161,7 @@ export default function NewPayrollPage() {
           {tooMany && <p className="mt-4 text-sm text-flame">One payroll holds {MAX_BATCH_SIZE} people. Submit the rest in a second one.</p>}
           {!isSet(vault.treasury) && !preview.text && <p className="mt-4 text-sm text-ash">The treasury is empty, so this payroll will not be approved until the owner adds funds.</p>}
           <Button type="submit" disabled={!ready || isBusy} className="relative mt-7 min-h-14 w-full text-lg!">{encrypting ? "Working" : "Encrypt and submit"}</Button>
-          <div className="relative mt-5 grid gap-2 text-sm text-[#d3d8db]">
+          <div className="relative mt-5 grid gap-2 text-sm text-mist">
             <p>Submitting does not pay anyone. The contract adds up the encrypted amounts and checks them against the limit. You confirm the payment next.</p>
             {vault.role !== "owner" && <p>The owner of this organization, {shortAddress(vault.owner)}, can read every amount you submit here.</p>}
             {!revealed && <p>You will sign once more to read the result.</p>}

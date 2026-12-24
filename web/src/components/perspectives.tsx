@@ -84,7 +84,7 @@ export function Perspectives({ vault, batch, payments, nameOf }: { vault: Vault;
               setView(next.id);
               document.getElementById(`${tabs}-${next.id}`)?.focus();
             }}
-            className="relative min-h-12 rounded-full px-4 font-semibold text-ash transition-colors hover:text-bone aria-selected:text-graphite"
+            className="relative min-h-12 rounded-full px-4 font-semibold text-ash transition-colors hover:text-bone aria-selected:text-ink"
           >
             {v.id === current.id && <motion.span layoutId={`${tabs}-pill`} className="lit-volt absolute inset-0 rounded-full" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
             <span className="relative">{v.label}</span>
@@ -131,8 +131,8 @@ function Cell({ line, vault, allowed, mine }: { line: Line; vault: Address; allo
   if (!isSet(line.handle)) [key, content] = ["none", <span key="n" className="text-ash">Not set</span>];
   else if (allowed === undefined) [key, content] = ["wait", <span key="w" className="skeleton block h-5 w-28" />];
   else if (!allowed) [key, content] = ["sealed", <span key="s" className="flex items-center gap-3 text-ice"><span className="text-sm max-sm:sr-only">Sealed</span><Seal handle={line.handle} bars={16} className="text-xl" /></span>];
-  else if (mine && figure.state === "open") [key, content] = ["value", <span key="v" className="type-figure text-lg font-semibold text-volt">{typeof figure.value === "bigint" ? formatMoney(figure.value) : figure.value ? "Yes" : "No"}</span>];
-  else [key, content] = ["readable", <span key="r" className="rounded-full bg-volt px-3 py-1 text-sm font-bold text-graphite">Can read</span>];
+  else if (mine && figure.state === "open") [key, content] = ["value", <span key="v" className="type-figure text-lg font-semibold text-spark">{typeof figure.value === "bigint" ? formatMoney(figure.value) : figure.value ? "Yes" : "No"}</span>];
+  else [key, content] = ["readable", <span key="r" className="rounded-full bg-volt px-3 py-1 text-sm font-bold text-ink">Can read</span>];
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.span key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.14 }} className="justify-self-end">{content}</motion.span>
