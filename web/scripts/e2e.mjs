@@ -25,7 +25,10 @@ const env = Object.fromEntries(
 );
 const REHEARSE = process.env.REHEARSE === "1";
 const RPC = process.env.RPC_URL ?? "https://bsc-testnet-dataseed.bnbchain.org";
-const FACTORY = process.env.FACTORY ?? JSON.parse(fs.readFileSync(path.join(root, "deployments/bsc-testnet.json"), "utf8")).factory;
+const deployed = JSON.parse(fs.readFileSync(path.join(root, "deployments/bsc-testnet.json"), "utf8"));
+const FACTORY = process.env.FACTORY ?? deployed.factory;
+const INCOME = process.env.INCOME_PROOF ?? deployed.incomeProof?.address;
+const ACL = "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36";
 const USDC = "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC";
 const CUSDC = "0xbD875FBC6048461f703691793049Da082CeF9e78";
 const USD = 1_000_000n;
@@ -33,6 +36,8 @@ const USD = 1_000_000n;
 const artifact = (n) => JSON.parse(fs.readFileSync(path.join(root, `contracts/out/${n}.sol/${n}.json`), "utf8")).abi;
 const vaultAbi = artifact("ConfidentialPayrollVault");
 const factoryAbi = artifact("VeilPayFactory");
+const incomeAbi = artifact("IncomeProof");
+const aclAbi = parseAbi(["function allow(bytes32,address)"]);
 const erc20 = parseAbi(["function mint(address,uint256)", "function approve(address,uint256) returns (bool)"]);
 const erc7984 = parseAbi([
   "function wrap(address,uint256) returns (bytes32)",
@@ -164,6 +169,26 @@ async function main() {
     check("Outsider cannot read Alice's payment", await denied(outsider, a1.paid, vault), "denied");
     check("Manager cannot read the limit", await denied(manager, limitH, vault), "denied");
     check("Manager cannot read the treasury", await denied(manager, treasuryH, vault), "denied");
+  }
+  if (INCOME) {
+    // Alice proves to Bob that payroll 1 paid her enough. He gets the answer, and still not her pay.
+    const { paid } = await read(vault, vaultAbi, "getPayment", [1n, alice.address]);
+    await send(alice, "Let the proof count one payslip", ACL, aclAbi, "allow", [paid, INCOME]);
+    const prove = async (minimum) => {
+      const input = await encrypt(alice, INCOME, [minimum]);
+      await send(alice, "Prove income to Bob", INCOME, incomeAbi, "prove", [vault, [1n], input.encryptedValues[0], input.inputProof, bob.address]);
+      return read(INCOME, incomeAbi, "getProof", [(await read(INCOME, incomeAbi, "proofsBy", [alice.address])).at(-1)]);
+    };
+    const [enough, tooMuch] = [await prove(4_000n * USD), await prove(4_200n * USD + 1n)];
+    if (!REHEARSE) {
+      const answers = await decrypt(bob, [enough.holds, enough.minimum, tooMuch.holds], INCOME);
+      check("Bob reads that Alice was paid at least 4,000", answers[0], true);
+      check("Bob reads the amount it was compared with", answers[1], 4_000n * USD);
+      check("One unit more than her pay is a no", answers[2], false);
+      check("Bob still cannot read Alice's payment", await denied(bob, paid, vault), "denied");
+      check("The owner cannot read the answer", await denied(owner, enough.holds, INCOME), "denied");
+      check("Outsider cannot read the answer", await denied(outsider, enough.holds, INCOME), "denied");
+    }
   }
   evidence.finishedAt = new Date().toISOString();
   if (!REHEARSE) {

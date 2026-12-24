@@ -8,5 +8,12 @@
   "transaction": "0x9cc32f15e11cb15c46687861395576cea868eb15452790c61b0c619ce02dedde",
   "block": 150138216,
   "deployedAt": "2026-12-23T10:46:12.000Z",
-  "deployer": "0xfcbfdfCa5D57a66D5A3f1fcd4b8c7883C515D2ab"
+  "deployer": "0xfcbfdfCa5D57a66D5A3f1fcd4b8c7883C515D2ab",
+  "incomeProof": {
+    "address": "0x7cB2e032941103a859E452de30EE5b414D75191D",
+    "transaction": "0x1bb28a379a9d388c38141d8182867d494eb66a7ec2e4799f12709f0228ec5b69",
+    "block": 150358851,
+    "deployedAt": "2026-12-24T14:23:51.000Z",
+    "deployer": "0xfcbfdfCa5D57a66D5A3f1fcd4b8c7883C515D2ab"
+  }
 }
