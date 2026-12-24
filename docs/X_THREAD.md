@@ -1,6 +1,6 @@
 # X thread
 
-Replace the bracketed links before posting.
+Attach the demo video to the first post before posting.
 
 **1/6**
 On a public blockchain, payday is public.
@@ -27,5 +27,5 @@ What we do not hide: addresses, timing, headcount, and amounts you convert to or
 **6/6**
 Live on BNB testnet, open source, not audited.
 
-App: [link]
-Code: [link]
+App: https://veilpay-mocha.vercel.app
+Code: https://github.com/shinothelegend/veilpay

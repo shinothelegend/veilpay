@@ -79,4 +79,4 @@ Next.js App Router, React, TypeScript, Tailwind, Motion, Wagmi and Viem, with `@
 | `web/src/hooks/use-workspace.tsx` | Organizations, roles and vault state, read from the factory and the vault. |
 | `web/src/components/perspectives.tsx` | Privacy Center. Every row is an ACL read for the address in question. |
 
-The browser stores contributor names, organization names and transaction hashes in `localStorage`. The Zama SDK stores its session key and the permit in IndexedDB. `web/src/lib/figure-storage.ts` keeps decrypted values out of it, in memory. None of this leaves the device.
+The browser stores contributor names, organization names, transaction hashes, the chosen theme and the time before figures are covered in `localStorage`. The Zama SDK stores its session key and the permit in IndexedDB. `web/src/lib/figure-storage.ts` keeps decrypted values out of it, in memory. None of this leaves the device.

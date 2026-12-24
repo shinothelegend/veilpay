@@ -4,6 +4,8 @@
 
 VEILPAY is confidential payroll on BNB Smart Chain, built with Zama's FHEVM. Salaries, totals and the spending limit are encrypted in the browser and stay encrypted on chain, even while the contract adds them up and checks them against the budget.
 
+**Live app: [veilpay-mocha.vercel.app](https://veilpay-mocha.vercel.app)** on BNB testnet. You need a browser wallet and a little test BNB.
+
 ![VEILPAY landing page](docs/images/landing.png)
 
 ![The owner's workspace on BNB testnet, with figures decrypted](docs/images/overview.png)
@@ -16,7 +18,9 @@ VEILPAY is confidential payroll on BNB Smart Chain, built with Zama's FHEVM. Sal
 - **Private payslips.** Each contributor reads their own payment with their own wallet. Colleagues and the public cannot.
 - **Separated roles.** The owner sets the limit and controls the treasury. Managers prepare and pay payrolls without seeing either.
 - **Privacy Center.** Look at your organization as the public, the administrator or a contributor. Every row is a live read of the on-chain access list.
-- **Made for every month.** Repeat the last payroll, paste names and amounts from a spreadsheet, save a payroll as CSV, print a payslip as PDF, and hand the organization to a new owner with a link.
+- **Made for every month.** Repeat the last payroll, paste names and amounts from a spreadsheet, save payrolls and payslips as CSV, print a payslip as PDF, and hand the organization to a new owner with a link.
+- **Costs over time.** Owners see what each payroll cost, and contributors what they earned. Until you reveal them, every column has the same height, so the chart gives nothing away.
+- **Careful on screen.** Revealed figures cover themselves after five quiet minutes, or a time you choose. Light and dark themes follow your system.
 - **No backend.** No server, no database, no analytics. Decrypted figures stay in the memory of the open tab and are never written to disk.
 
 It hides amounts. It does not hide wallet addresses, timing or headcount. See the [privacy model](docs/PRIVACY.md) and the [threat model](docs/THREAT_MODEL.md).
