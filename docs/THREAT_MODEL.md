@@ -19,6 +19,8 @@ The contracts have **not been audited**. They run on a testnet with tokens that 
 | Manager | Pay the same payroll twice | The batch is closed before any transfer | `PayrollVault.t.sol` |
 | Anyone | Replay or reuse someone else's encrypted input | The proof binds a ciphertext to one contract and one sender | `PayrollVault.t.sol` |
 | Stranger | Add your wallet as a manager of *their* organization, so that salaries you type there become readable to them | The app never opens such an organization over one you own or chose, marks it as owned by someone else, and names the owner next to the submit button. The contract cannot prevent the invitation. | Browser check |
+| Contributor | Inflate an income proof: count a payslip twice, someone else's, an unpaid one, or one from a look-alike contract | Only paid payrolls of vaults the factory made count, in ascending order, and only the caller's own payments. Leaving one out can only lower the sum. | `IncomeProof.t.sol` |
+| Anyone | Use a payslip that was shared with the income proof contract | The contract reads only the payments of whoever calls it | `IncomeProof.t.sol` |
 | Malicious token hook | Re-enter payment | Status changes first, plus a reentrancy guard | `PayrollVault.t.sol` |
 | Removed manager | Keep paying | Role checked on every call | `PayrollVault.t.sol` |
 
@@ -31,6 +33,7 @@ The contracts have **not been audited**. They run on a testnet with tokens that 
 - **A compromised device or wallet.** Whoever holds the key reads what the key may read. While a permit is valid, up to a day, someone at the same unlocked browser can reveal figures without a new signature.
 - **Exported files.** CSV files and printed payslips are plain text outside the system.
 - **A blocked recipient.** The token can block addresses. A blocked contributor makes the whole payroll revert. It stays pending, and can be cancelled and submitted again without them.
+- **What an income proof does not say.** It proves that a vault paid a wallet. It does not prove who controls that vault, that the money was kept, or that the payments will go on. The app tells the reader to check the employer's address. A proof cannot be taken back.
 - **False employment.** Any organization can list any address. "On a payroll" is a claim by whoever controls the vault, not a verified fact.
 
 ## Whom you have to trust

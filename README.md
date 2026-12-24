@@ -15,6 +15,7 @@ VEILPAY is confidential payroll on BNB Smart Chain, built with Zama's FHEVM. Sal
 ## What it does
 
 - **Budget Guard.** The contract compares an encrypted payroll with an encrypted limit. The payroll manager learns whether it fits, and never the limit. The vault holds the funds and repeats the check inside the payment, so the rule is enforced and not advisory.
+- **Proof of income.** A contributor proves to a landlord or a bank that they were paid at least a certain amount. The contract adds up real payrolls under encryption, and the other person reads a yes or a no, never the salary. On an open ledger there is nothing left to prove, and a payslip as PDF shows everything and can be forged.
 - **Private payslips.** Each contributor reads their own payment with their own wallet. Colleagues and the public cannot.
 - **Separated roles.** The owner sets the limit and controls the treasury. Managers prepare and pay payrolls without seeing either.
 - **Privacy Center.** Look at your organization as the public, the administrator or a contributor. Every row is a live read of the on-chain access list.
@@ -33,6 +34,7 @@ BNB Smart Chain testnet, chain ID 97.
 |---|---|
 | VEILPAY factory | <!-- factory -->[`0xb29E601D2219a055450E80a67D7148c8bCF76BFd`](https://testnet.bscscan.com/address/0xb29E601D2219a055450E80a67D7148c8bCF76BFd)<!-- /factory --> |
 | Vault implementation | <!-- implementation -->[`0x6D48d2556666E78c5a9B3D2f456161FE94d73387`](https://testnet.bscscan.com/address/0x6D48d2556666E78c5a9B3D2f456161FE94d73387)<!-- /implementation --> |
+| Income proof | <!-- income -->[`0x7cB2e032941103a859E452de30EE5b414D75191D`](https://testnet.bscscan.com/address/0x7cB2e032941103a859E452de30EE5b414D75191D)<!-- /income --> |
 | cUSDC, Zama's ERC-7984 test token | [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78) |
 | USDC, its underlying test token | [`0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC`](https://testnet.bscscan.com/address/0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC) |
 | Zama's wrapper registry, which lists the pair | [`0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43`](https://testnet.bscscan.com/address/0x84c5B9669b1BA109D31096c64AFEF1473Ac4Db43) |
@@ -64,7 +66,7 @@ You need [Foundry](https://getfoundry.sh).
 ```bash
 cd contracts
 npm install
-forge test --no-match-path "test/fork/*"   # 49 tests, offline
+forge test --no-match-path "test/fork/*"   # 61 tests, offline
 forge test --match-path "test/fork/*"      # against the live token on a fork of BNB testnet
 ```
 
@@ -94,7 +96,7 @@ Runs a full payroll with five wallets through Zama's live relayer, including rea
 ## Repository
 
 ```text
-contracts/src        four contracts
+contracts/src        five contracts
 contracts/test       unit, confidentiality, fuzz and fork tests
 web/src/app          landing page, workspace (/app), contributor dashboard (/pay), ownership hand-over (/accept)
 web/src/hooks        encryption, decryption, transactions, chain state

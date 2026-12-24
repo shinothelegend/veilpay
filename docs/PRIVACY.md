@@ -16,6 +16,15 @@ Enforced by the FHEVM access control list, set in the contracts, and checked in 
 | Requested amount per person | yes | yes | no | no | no |
 | Amount paid per person | yes | yes | no | their own only | no |
 
+An income proof adds two values, with their own readers. They are checked in [`IncomeProof.t.sol`](../contracts/test/IncomeProof.t.sol).
+
+| Encrypted value | The contributor who made it | The person it was made for | Employer, managers, public |
+|---|---|---|---|
+| The minimum it was compared with | yes | yes | no |
+| The answer, yes or no | yes | yes | no |
+
+The person it was made for gets no access to a payment, and nobody gets access to the sum.
+
 "Owner" is the owner of that one organization. If you manage payroll for someone else, they can read every amount you submit there.
 
 VEILPAY never marks a value as publicly decryptable.
@@ -27,6 +36,7 @@ VEILPAY never marks a value as publicly decryptable.
 - That a transfer took place from a vault to an address, without the amount.
 - Every amount converted between USDC and cUSDC, in both directions. The app says so before you do it.
 - That a limit was set or changed, but not its value.
+- That someone made an income proof, for which address, and which payrolls it counts. Not the minimum or the answer.
 
 ## What the app does with your data
 
@@ -42,4 +52,5 @@ VEILPAY never marks a value as publicly decryptable.
 
 - **A small team.** If a company shields 8,000 USDC and then pays one person, an observer has a good guess.
 - **A round trip.** Someone who converts their exact salary to USDC right after payday publishes it.
+- **An income, by whoever collects proofs.** Several proofs with different minimums narrow a salary down. Only the contributor can make one.
 - **The limit, by its manager.** Each verdict is one bit. A manager who submits many payrolls can narrow down the limit. Submitting is on chain and visible to the owner, but it is not prevented.

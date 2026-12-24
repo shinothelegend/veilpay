@@ -33,6 +33,7 @@ flowchart TB
 | [`VeilPayFactory`](../contracts/src/VeilPayFactory.sol) | Creates one vault per organization as a minimal clone. Indexes which wallets have a workspace or an employer, so the app needs no server and no event indexer. |
 | [`ConfidentialPayrollVault`](../contracts/src/ConfidentialPayrollVault.sol) | Holds the treasury. Contributors, payroll batches, payment. |
 | [`EncryptedBudgetGuard`](../contracts/src/EncryptedBudgetGuard.sol) | Encrypted limit and spending. Produces the verdict. |
+| [`IncomeProof`](../contracts/src/IncomeProof.sol) | Stands beside the vaults and changes nothing in them. Adds up a contributor's own payments and compares them with an encrypted minimum, for one reader. |
 | [`PayrollAccessManager`](../contracts/src/PayrollAccessManager.sol) | Who may call what. Two-step ownership transfer. |
 
 There is no admin key over the vaults, no upgrade path and no fee.
@@ -58,6 +59,16 @@ Three decisions make this a guard and not a hint:
 
 A contract cannot revert on an encrypted condition without revealing it. So a payroll that fails the guard still executes, moves an encrypted zero to everyone, spends nothing and closes. The app blocks this path: it only offers payment after the manager has read an approval.
 
+## Income proofs
+
+```text
+holds = paid₁ + … + paidₙ ≥ minimum              ebool, readable by the contributor and one other person
+```
+
+The contributor first allows the `IncomeProof` contract to use the chosen payments, by calling FHEVM's access list from their own wallet. Then `prove` reads those payments from the vault itself, so nobody can type them in. `paid` is what the token really moved: a payroll that failed the guard counts as zero.
+
+The minimum is encrypted as well. People mostly send proofs that hold, so a public minimum would tell everyone roughly what they earn.
+
 ## Limits
 
 A payroll holds up to 16 people. FHEVM caps the homomorphic work in one transaction, and payment is the heavy step because the token transfers depend on each other.
@@ -75,7 +86,7 @@ Next.js App Router, React, TypeScript, Tailwind, Motion, Wagmi and Viem, with `@
 | Where | What |
 |---|---|
 | `web/src/hooks/use-operations.tsx` | Runs encryption, simulation, signature and confirmation. Each status names a step that is really happening. |
-| `web/src/hooks/use-figures.tsx` | Permits and decryption. Asks the on-chain ACL before it asks for a value, and joins requests. |
+| `web/src/hooks/use-figures.tsx` | Permits and decryption. Asks the on-chain ACL before it asks for a value, and joins requests. Values a person typed in are requested apart from calculated ones, so a slow coprocessor does not hold them back. |
 | `web/src/hooks/use-workspace.tsx` | Organizations, roles and vault state, read from the factory and the vault. |
 | `web/src/components/perspectives.tsx` | Privacy Center. Every row is an ACL read for the address in question. |
 
